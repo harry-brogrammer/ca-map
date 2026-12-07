@@ -86,6 +86,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+const LOI = 'đoạn cá tự lội';
 const Q = 1e5;
 const THANH_PHO = [
   ['TP.HCM', 10.776, 106.700], ['Cần Thơ', 10.034, 105.788], ['Mỹ Tho', 10.360, 106.365], ['Long Xuyên', 10.386, 105.435],
@@ -194,7 +195,9 @@ function chiDuong() {
   boi(pts);
   const gop = [];
   for (const s of buoc) { if (s[1] < 300 && gop.length) gop[gop.length - 1][1] += s[1]; else gop.push(s.slice()); }
-  const dong = gop.map(([ten, m], i) => `<li>${i === 0 ? 'Xuống nước, bơi theo' : (ten.includes('không tên') ? 'Quẹo vô' : 'Rẽ vào')} <b>${ten}</b> ${km(m)}</li>`).join('');
+  const dong = gop.map(([ten, m], i) => ten === LOI
+    ? `<li>${i === 0 ? 'Xuống nước, tự lội' : 'Tự lội'} <b>${km(m)}</b> qua bờ. Cá cũng vậy</li>`
+    : `<li>${i === 0 ? 'Xuống nước, bơi theo' : (ten.includes('không tên') ? 'Quẹo vô' : 'Rẽ vào')} <b>${ten}</b> ${km(m)}</li>`).join('');
   $('#chi-duong').innerHTML = `
     <h2>Lộ trình · ${km(kq.dai)}</h2>
     <ol>${dong}<li>Tới nơi. Lên bờ cẩn thận.</li></ol>
@@ -269,11 +272,12 @@ fetch('river.json').then(r => r.json()).then(data => {
   const ren = L.canvas({ padding: .3 });
   G.e.forEach(e => {
     const lon = G.t[e[3]];
+    if (lon === LOI) return;
     const chinh = /^(Sông|sông)/.test(lon) && !lon.includes('không tên');
     L.polyline(giaiHinh(G.g[e[4]]), { renderer: ren, color: '#2f8fbf', weight: chinh ? 2.4 : 1, opacity: chinh ? .9 : .55, interactive: false }).addTo(lop);
   });
   lop.addTo(map);
-  const tongKm = G.e.reduce((s, e) => s + e[2], 0) / 1000;
+  const tongKm = G.e.reduce((s, e) => s + (G.t[e[3]] === LOI ? 0 : e[2]), 0) / 1000;
   $('#chi-so').innerHTML = `<b>${Math.round(tongKm).toLocaleString('vi-VN')} km sông kênh</b><b>0 biển báo</b><b>0 đèn đỏ</b><b>1 Thủy Vương</b>`;
   $('#dang-tai').remove();
 });

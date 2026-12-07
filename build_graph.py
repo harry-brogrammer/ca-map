@@ -55,6 +55,36 @@ for w in ways:
     for i, k in enumerate(ks):
         seen[k] += 2 if i in (0, len(ks) - 1) else 1
 
+# Nối đầu kênh lơ lửng: kênh trên OSM thường dừng ở bờ sông lớn, còn sông lớn
+# vẽ bằng đường giữa dòng, cách bờ tới cả km. Mỗi đầu kênh chưa chạm gì thì nối
+# vào điểm gần nhất của một đường thủy khác trong phạm vi NOI_M mét.
+NOI_M = 1000
+CELL = 1000  # ô lưới 0,01 độ, khoảng 1,1 km
+grid = defaultdict(list)
+for wi, w in enumerate(ways):
+    for p in w['geometry']:
+        k = key(p)
+        grid[(k[0] // CELL, k[1] // CELL)].append((k, wi))
+noi = []
+for wi, w in enumerate(ways):
+    g = w['geometry']
+    for k in (key(g[0]), key(g[-1])):
+        if seen[k] != 2:
+            continue
+        best, bk = NOI_M, None
+        cx, cy = k[0] // CELL, k[1] // CELL
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for k2, wj in grid[(cx + dx, cy + dy)]:
+                    if wj == wi:
+                        continue
+                    d = dist(k, k2)
+                    if d < best:
+                        best, bk = d, k2
+        if bk is not None:
+            seen[bk] += 2
+            noi.append((k, bk, best))
+
 names, name_idx = [], {}
 nodes, node_idx = [], {}
 edges, geoms = [], []
@@ -101,6 +131,25 @@ for w in ways:
                 edges.append([nid(seg[0]), nid(seg[-1]), round(L), ni, len(geoms)])
                 geoms.append(flat)
             start = i
+
+ni = nm({'name': 'đoạn cá tự lội'})
+for a, b, d in noi:
+    if d > 0:
+        edges.append([nid(a), nid(b), round(d), ni, len(geoms)])
+        geoms.append([a[0], a[1], b[0] - a[0], b[1] - a[1]])
+
+# Đo độ liền mạch
+par = list(range(len(nodes)))
+def f(x):
+    while par[x] != x:
+        par[x] = par[par[x]]; x = par[x]
+    return x
+for e in edges:
+    par[f(e[0])] = f(e[1])
+from collections import Counter
+cc = Counter(f(i) for i in range(len(nodes)))
+lon = cc.most_common(3)
+print(f'{len(noi)} đoạn nối, {len(cc)} cụm, cụm lớn nhất {lon[0][1] / len(nodes):.0%} số nút, kế tiếp {[c for _, c in lon[1:]]}')
 
 out = {'n': nodes, 'e': edges, 't': names, 'g': geoms}
 json.dump(out, open('river.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
