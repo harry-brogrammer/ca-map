@@ -45,6 +45,7 @@
     aside { border-left: 0; border-top: 1px solid #c9dde4; }
     .khau, .chi-so { display: none; }
   }
+.lb { display: block; font-size: 12px; color: #3d7a4a; }
 </style>
 </head>
 <body>
@@ -197,7 +198,7 @@ function chiDuong() {
   for (const s of buoc) { if (s[1] < 300 && gop.length) gop[gop.length - 1][1] += s[1]; else gop.push(s.slice()); }
   const dong = gop.map(([ten, m], i) => ten === LOI
     ? `<li>${i === 0 ? 'Xuống nước, tự lội' : 'Tự lội'} <b>${km(m)}</b> qua bờ. Cá cũng vậy</li>`
-    : `<li>${i === 0 ? 'Xuống nước, bơi theo' : (ten.includes('không tên') ? 'Quẹo vô' : 'Rẽ vào')} <b>${ten}</b> ${km(m)}</li>`).join('');
+    : `<li>${i === 0 ? 'Xuống nước, bơi theo' : (ten.includes('không tên') ? 'Quẹo vô' : 'Rẽ vào')} <b>${ten}</b> ${km(m)}${m > 10000 ? '<span class="lb">Khúc dài, coi chừng lục bình. Đi sát bờ.</span>' : ''}</li>`).join('');
   $('#chi-duong').innerHTML = `
     <h2>Lộ trình · ${km(kq.dai)}</h2>
     <ol>${dong}<li>Tới nơi. Lên bờ cẩn thận.</li></ol>
@@ -207,8 +208,13 @@ function chiDuong() {
       <span>🚤 Ghe máy (15 km/h)</span><span>${gio(kq.dai / 15000)}</span>
       <span>🛵 Xe máy</span><span>caMap không hỗ trợ</span></div>
     <p class="nho">Số đèn đỏ trên đường: 0. Biển báo: 0. Trạm thu phí: chưa phát hiện.</p>
-    <button class="nut" id="lai">Chấm lại</button>`;
+    <button class="nut" id="chia-se">Chia sẻ lộ trình</button> <button class="nut" id="lai">Chấm lại</button>`;
   $('#lai').onclick = datLai;
+  history.replaceState(null, '', '#tu=' + toaDo(diemA) + '&den=' + toaDo(diemB));
+  $('#chia-se').onclick = () => {
+    const xong = () => noi('Đã chép link. Gửi cho người ở bên kia sông.');
+    navigator.clipboard ? navigator.clipboard.writeText(location.href).then(xong, () => noi('Link đây, chép tay giùm ta: ' + location.href)) : noi('Link đây, chép tay giùm ta: ' + location.href);
+  };
   const loi = kq.dai > 100000 ? `Đường xa ${km(kq.dai)}. Cá bơi mất ${gio(kq.dai / 2000)}. Ta khuyên đi ghe.`
     : kq.canh.length > 40 ? 'Đường này nhiều kênh nhỏ. Hỏi thăm bà con hai bên bờ cho chắc.'
     : 'Đường đây. Không kẹt xe, không đèn đỏ. Cẩn thận lục bình.';
@@ -245,23 +251,32 @@ function datLai() {
   [ghimA, ghimB, lopTuyen, caMarker].forEach(x => x && x.remove());
   if (hoat) cancelAnimationFrame(hoat);
   $('#chi-duong').innerHTML = '';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   noi('Chấm một điểm đi, rồi một điểm đến. Ta chỉ đường. Đường sông thôi nha, đường bộ ta không rành.');
 }
 
-map.on('click', ev => {
-  if (!G) return;
+function cham(latlng) {
   if (!diemA || diemB) {
     if (diemB) datLai();
-    diemA = ev.latlng;
+    diemA = latlng;
     ghimA = L.circleMarker(diemA, { radius: 7, color: '#0d3b4f', fillColor: '#f2b134', fillOpacity: 1, weight: 2 }).addTo(map).bindTooltip('Đi', { permanent: true, direction: 'top' });
     noi('Rồi. Giờ chấm điểm đến.');
   } else {
-    diemB = ev.latlng;
+    diemB = latlng;
     ghimB = L.circleMarker(diemB, { radius: 7, color: '#0d3b4f', fillColor: '#ff6b35', fillOpacity: 1, weight: 2 }).addTo(map).bindTooltip('Đến', { permanent: true, direction: 'top' });
     noi('Để ta coi con nước…');
     setTimeout(chiDuong, 30);
   }
-});
+}
+map.on('click', ev => { if (G) cham(ev.latlng); });
+
+const toaDo = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+function docLink() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const doc = k => { const v = (q.get(k) || '').split(',').map(Number); return v.length === 2 && v.every(isFinite) ? L.latLng(v[0], v[1]) : null; };
+  const a = doc('tu'), b = doc('den');
+  if (a && b) { cham(a); cham(b); }
+}
 
 fetch('river.json').then(r => r.json()).then(data => {
   G = data;
@@ -280,6 +295,7 @@ fetch('river.json').then(r => r.json()).then(data => {
   const tongKm = G.e.reduce((s, e) => s + (G.t[e[3]] === LOI ? 0 : e[2]), 0) / 1000;
   $('#chi-so').innerHTML = `<b>${Math.round(tongKm).toLocaleString('vi-VN')} km sông kênh</b><b>0 biển báo</b><b>0 đèn đỏ</b><b>1 Thủy Vương</b>`;
   $('#dang-tai').remove();
+  docLink();
 });
 </script>
 </body>
