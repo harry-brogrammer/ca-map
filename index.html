@@ -46,6 +46,9 @@
     .khau, .chi-so { display: none; }
   }
 .lb { display: block; font-size: 12px; color: #3d7a4a; }
+.nut-nuoc { background: #fff; border: 2px solid var(--dam); border-radius: 8px; padding: 6px 10px; font: 700 13px inherit; color: var(--dam); cursor: pointer; }
+.nut-nuoc.bat { background: var(--dam); color: #fff; }
+body.nuoc-noi .leaflet-container { background: #b9d7e6; }
 </style>
 </head>
 <body>
@@ -78,7 +81,7 @@
     </div>
     <div id="chi-duong"></div>
     <h2>Giới thiệu</h2>
-    <p class="nho">caMap là bản đồ chỉ đường dành cho cá, ghe và người không muốn kẹt xe. Hiện phục vụ miền Tây và TP.HCM: chỉ đi theo sông và kênh có trên OpenStreetMap. Điểm nào cách sông quá 3 km thì caMap không chịu trách nhiệm, bạn tự lội.</p>
+    <p class="nho">caMap là bản đồ chỉ đường dành cho cá, ghe và người không muốn kẹt xe. Hiện phục vụ miền Tây và TP.HCM: chỉ đi theo sông và kênh có trên OpenStreetMap. Điểm nào cách sông quá 3 km thì caMap không chịu trách nhiệm, bạn tự lội. Mùa nước nổi thì 10 km.</p>
     <p class="nho">Tính năng đang phát triển: đếm giây đèn đỏ (đếm được tới 3), cảnh báo nước ròng, né lục bình.</p>
     <p class="nho">Dữ liệu sông, kênh © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Bản đồ vẽ bằng <a href="https://leafletjs.com">Leaflet</a>. Không dùng để đi lại thật.</p>
     <p class="nho">Trân trọng,<br>Harry Truong · Founder, caMap · <a href="https://taolaolab.com">Taolao Lab</a></p>
@@ -131,7 +134,7 @@ function dungLuoi() {
 function nutGanNhat(lat, lon) {
   const la = lat * Q, lo = lon * Q, cx = Math.floor(la / 2000), cy = Math.floor(lo / 2000);
   let best = -1, bd = Infinity;
-  for (let r = 0; r <= 3 && best < 0; r++) {
+  for (let r = 0; r <= 6 && best < 0; r++) {
     for (let x = cx - r; x <= cx + r; x++) for (let y = cy - r; y <= cy + r; y++) {
       for (const i of luoi.get(x + ',' + y) || []) {
         const d = map.distance([lat, lon], [G.n[i][0] / Q, G.n[i][1] / Q]);
@@ -162,11 +165,27 @@ function timDuong(a, b) {
   return { dai: dist[b], canh: canh.reverse() };
 }
 
+let nuocNoi = false;
+const gioiHan = () => nuocNoi ? 10000 : 3000;
+const NutNuoc = L.Control.extend({ options: { position: 'topright' }, onAdd() {
+  const d = L.DomUtil.create('button', 'nut-nuoc');
+  d.type = 'button';
+  const ve = () => { d.textContent = nuocNoi ? '🌊 Mùa nước nổi: BẬT' : '🌊 Mùa nước nổi: TẮT'; d.classList.toggle('bat', nuocNoi); document.body.classList.toggle('nuoc-noi', nuocNoi); };
+  ve();
+  L.DomEvent.disableClickPropagation(d);
+  d.onclick = () => {
+    nuocNoi = !nuocNoi; ve();
+    if (diemA && diemB) chiDuong();
+    else noi(nuocNoi ? 'Nước lên rồi. Cách sông 10 km vẫn tính là đường thủy.' : 'Nước rút rồi. Cách sông quá 3 km thì bạn tự lội.');
+  };
+  return d;
+} });
+new NutNuoc().addTo(map);
 function noi(lv) { $('#loi-vua').innerHTML = '<b>Thủy Vương</b>' + lv; }
 
 function chiDuong() {
   const a = nutGanNhat(diemA.lat, diemA.lng), b = nutGanNhat(diemB.lat, diemB.lng);
-  if (!a || !b || a.d > 3000 || b.d > 3000) {
+  if (!a || !b || a.d > gioiHan() || b.d > gioiHan()) {
     const xa = Math.max(a ? a.d : Infinity, b ? b.d : Infinity);
     noi(isFinite(xa) ? `Điểm này cách sông ${km(xa)}. Đoạn đó caMap không phục vụ. Bạn tự lội.` : 'Chỗ này không có sông. Ta không tới được, ta là vua dưới nước.');
     $('#chi-duong').innerHTML = '';
@@ -210,7 +229,7 @@ function chiDuong() {
     <p class="nho">Số đèn đỏ trên đường: 0. Biển báo: 0. Trạm thu phí: chưa phát hiện.</p>
     <button class="nut" id="chia-se">Chia sẻ lộ trình</button> <button class="nut" id="lai">Chấm lại</button>`;
   $('#lai').onclick = datLai;
-  history.replaceState(null, '', '#tu=' + toaDo(diemA) + '&den=' + toaDo(diemB));
+  history.replaceState(null, '', '#tu=' + toaDo(diemA) + '&den=' + toaDo(diemB) + (nuocNoi ? '&nuoc=noi' : ''));
   $('#chia-se').onclick = () => {
     const xong = () => noi('Đã chép link. Gửi cho người ở bên kia sông.');
     navigator.clipboard ? navigator.clipboard.writeText(location.href).then(xong, () => noi('Link đây, chép tay giùm ta: ' + location.href)) : noi('Link đây, chép tay giùm ta: ' + location.href);
@@ -218,7 +237,8 @@ function chiDuong() {
   const loi = kq.dai > 100000 ? `Đường xa ${km(kq.dai)}. Cá bơi mất ${gio(kq.dai / 2000)}. Ta khuyên đi ghe.`
     : kq.canh.length > 40 ? 'Đường này nhiều kênh nhỏ. Hỏi thăm bà con hai bên bờ cho chắc.'
     : 'Đường đây. Không kẹt xe, không đèn đỏ. Cẩn thận lục bình.';
-  noi(loi);
+  const xaNhat = Math.max(a.d, b.d);
+  noi(xaNhat > 3000 ? `Mùa nước nổi nên ta cho bạn lội ${km(xaNhat)} ra sông. ` + loi : loi);
 }
 
 function boi(pts) {
@@ -275,6 +295,7 @@ function docLink() {
   const q = new URLSearchParams(location.hash.slice(1));
   const doc = k => { const v = (q.get(k) || '').split(',').map(Number); return v.length === 2 && v.every(isFinite) ? L.latLng(v[0], v[1]) : null; };
   const a = doc('tu'), b = doc('den');
+  if (q.get('nuoc') === 'noi') document.querySelector('.nut-nuoc').click();
   if (a && b) { cham(a); cham(b); }
 }
 
