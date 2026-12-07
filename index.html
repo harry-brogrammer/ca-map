@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>caMap · Bản đồ chỉ đi đường sông</title>
+<meta name="description" content="caMap: bản đồ chỉ đường bằng đường sông. Không kẹt xe, không đèn đỏ, không biển báo. Đã import 0 biển báo.">
+<meta property="og:title" content="caMap: bản đồ chỉ đi đường sông">
+<meta property="og:description" content="Không kẹt xe, không đèn đỏ, không biển báo. Thủy Vương chỉ đường.">
+<meta property="og:image" content="og.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --nuoc: #dcecf2; --dam: #0d3b4f; --song: #2f8fbf; --tuyen: #ff6b35; --giay: #fffdf6; --nhat: #5c7480; --vang: #f2b134; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--dam); }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  .dau { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--dam); color: #fff; }
+  .logo { display: flex; align-items: center; gap: 8px; font: 800 24px/1 -apple-system, sans-serif; letter-spacing: -.02em; }
+  .logo span { color: var(--vang); }
+  .khau { font-size: 13.5px; opacity: .85; }
+  .chi-so { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .chi-so b { background: rgba(255,255,255,.12); border-radius: 99px; padding: 2px 10px; font-weight: 600; font-size: 12.5px; }
+  .than { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+  #ban-do { background: var(--nuoc); }
+  .leaflet-container { background: var(--nuoc); font: inherit; }
+  aside { background: var(--giay); border-left: 1px solid #c9dde4; overflow-y: auto; padding: 16px; }
+  .vua { display: flex; gap: 12px; align-items: flex-start; }
+  .vua svg { flex: 0 0 96px; }
+  .bong { position: relative; background: #fff; border: 2px solid var(--dam); border-radius: 14px; padding: 10px 12px; font-size: 14.5px; }
+  .bong::before { content: ""; position: absolute; left: -10px; top: 22px; border: 8px solid transparent; border-right-color: var(--dam); border-left: 0; }
+  .bong b { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--nhat); margin-bottom: 2px; }
+  h2 { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--nhat); margin: 20px 0 8px; }
+  ol { margin: 0; padding-left: 22px; }
+  ol li { margin: 6px 0; }
+  .eta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+  .eta span:nth-child(even) { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .nut { display: inline-block; margin-top: 10px; background: var(--tuyen); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: 700 14px inherit; cursor: pointer; }
+  .nho { font-size: 12.5px; color: var(--nhat); }
+  .ten-tp { background: none; border: 0; box-shadow: none; font: 700 12px/1 sans-serif; color: var(--dam); text-shadow: 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
+  .ten-tp::before { display: none; }
+  .ca { transition: transform .05s linear; }
+  .dang-tai { position: absolute; inset: 0; display: grid; place-items: center; background: var(--nuoc); z-index: 1000; font-weight: 700; }
+  @media (max-width: 760px) {
+    .than { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+    aside { border-left: 0; border-top: 1px solid #c9dde4; }
+    .khau, .chi-so { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="dau">
+  <div class="logo"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 11c5-9 17-10 24 0-7 10-19 9-24 0z" fill="#f2b134"/><path d="M26 11l7-7v14z" fill="#f2b134"/><circle cx="9" cy="9" r="1.8" fill="#0d3b4f"/></svg>ca<span>Map</span></div>
+  <div class="khau">Chỉ đi đường sông. Không kẹt xe, không đèn đỏ, không biển báo.</div>
+  <div class="chi-so" id="chi-so"></div>
+</div>
+<div class="than">
+  <div id="ban-do" style="position:relative"><div class="dang-tai" id="dang-tai">Thủy Vương đang trải sông ra…</div></div>
+  <aside>
+    <div class="vua">
+      <svg width="96" height="120" viewBox="0 0 96 120" role="img" aria-label="Thủy Vương">
+        <path d="M70 8l4 26M74 8l-4 4M74 8l4 4M70 8l-4 4" stroke="#8a6d1d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <line x1="72" y1="30" x2="80" y2="112" stroke="#8a6d1d" stroke-width="4" stroke-linecap="round"/>
+        <path d="M24 70c0-20 12-34 26-34s26 14 26 34v26H24z" fill="#2f8fbf"/>
+        <path d="M30 96c4 10 12 18 20 18s16-8 20-18" fill="#1f6f97"/>
+        <ellipse cx="50" cy="46" rx="20" ry="18" fill="#7cc4e4"/>
+        <path d="M32 28l6 10 6-12 6 12 6-12 6 12 6-10-2 14H34z" fill="#f2b134" stroke="#8a6d1d" stroke-width="1.5"/>
+        <circle cx="50" cy="31" r="2.5" fill="#ff6b35"/>
+        <circle cx="43" cy="45" r="3.2" fill="#fff"/><circle cx="57" cy="45" r="3.2" fill="#fff"/>
+        <circle cx="44" cy="45.5" r="1.6" fill="#0d3b4f"/><circle cx="56" cy="45.5" r="1.6" fill="#0d3b4f"/>
+        <path d="M36 54c4 16 9 24 14 24s10-8 14-24c-4 3-9 4-14 4s-10-1-14-4z" fill="#e9f4f7"/>
+        <path d="M42 64c3 6 5 12 8 12M58 64c-3 6-5 12-8 12M50 60v16" stroke="#9ec8d6" stroke-width="1.5" fill="none"/>
+        <path d="M44 53q6 3 12 0" stroke="#0d3b4f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M24 74c-8-2-14 4-14 10 6-2 10-2 14 2z" fill="#7cc4e4"/>
+        <path d="M76 74c8-2 14 4 14 10-6-2-10-2-14 2z" fill="#7cc4e4"/>
+      </svg>
+      <div class="bong" id="loi-vua"><b>Thủy Vương</b>Chấm một điểm đi, rồi một điểm đến. Ta chỉ đường. Đường sông thôi nha, đường bộ ta không rành.</div>
+    </div>
+    <div id="chi-duong"></div>
+    <h2>Giới thiệu</h2>
+    <p class="nho">caMap là bản đồ chỉ đường dành cho cá, ghe và người không muốn kẹt xe. Hiện phục vụ miền Tây và TP.HCM: chỉ đi theo sông và kênh có trên OpenStreetMap. Điểm nào cách sông quá 3 km thì caMap không chịu trách nhiệm, bạn tự lội.</p>
+    <p class="nho">Tính năng đang phát triển: đếm giây đèn đỏ (đếm được tới 3), cảnh báo nước ròng, chỉ đường bằng giọng quê.</p>
+    <p class="nho">Dữ liệu sông, kênh © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Bản đồ vẽ bằng <a href="https://leafletjs.com">Leaflet</a>. Không dùng để đi lại thật.</p>
+    <p class="nho">Trân trọng,<br>Harry Truong · Founder, caMap · <a href="https://taolaolab.com">Taolao Lab</a></p>
+  </aside>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const Q = 1e5;
+const THANH_PHO = [
+  ['TP.HCM', 10.776, 106.700], ['Cần Thơ', 10.034, 105.788], ['Mỹ Tho', 10.360, 106.365], ['Long Xuyên', 10.386, 105.435],
+  ['Châu Đốc', 10.705, 105.117], ['Cà Mau', 9.177, 105.150], ['Rạch Giá', 10.012, 105.081], ['Vĩnh Long', 10.254, 105.972],
+  ['Bến Tre', 10.243, 106.376], ['Trà Vinh', 9.935, 106.345], ['Sóc Trăng', 9.603, 105.980], ['Bạc Liêu', 9.285, 105.724],
+  ['Sa Đéc', 10.292, 105.758], ['Tân An', 10.535, 106.413], ['Vị Thanh', 9.784, 105.470], ['Hà Tiên', 10.384, 104.488],
+  ['Cao Lãnh', 10.460, 105.633], ['Hồng Ngự', 10.807, 105.342],
+];
+const $ = s => document.querySelector(s);
+const km = m => (m / 1000).toLocaleString('vi-VN', { maximumFractionDigits: m < 10000 ? 1 : 0 }) + ' km';
+function gio(h) {
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + ' phút';
+  if (h < 48) { const g = Math.floor(h), p = Math.round((h - g) * 60); return p ? `${g} giờ ${p} phút` : `${g} giờ`; }
+  return Math.round(h / 24) + ' ngày';
+}
+
+const map = L.map('ban-do', { preferCanvas: true, zoomControl: true, attributionControl: true }).setView([10.0, 105.7], 8);
+map.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors');
+THANH_PHO.forEach(([t, la, lo]) => {
+  L.circleMarker([la, lo], { radius: 3, color: '#0d3b4f', weight: 1, fillColor: '#fff', fillOpacity: 1 }).addTo(map)
+    .bindTooltip(t, { permanent: true, direction: 'right', className: 'ten-tp', offset: [4, 0] });
+});
+
+let G, adj, luoi, lopTuyen, caMarker, diemA, diemB, hoat;
+
+function giaiHinh(flat) {
+  const pts = []; let la = 0, lo = 0;
+  for (let i = 0; i < flat.length; i += 2) { la += flat[i]; lo += flat[i + 1]; pts.push([la / Q, lo / Q]); }
+  return pts;
+}
+
+function dungLuoi() {
+  luoi = new Map();
+  G.n.forEach(([la, lo], i) => {
+    const k = Math.floor(la / 2000) + ',' + Math.floor(lo / 2000);
+    if (!luoi.has(k)) luoi.set(k, []);
+    luoi.get(k).push(i);
+  });
+}
+
+function nutGanNhat(lat, lon) {
+  const la = lat * Q, lo = lon * Q, cx = Math.floor(la / 2000), cy = Math.floor(lo / 2000);
+  let best = -1, bd = Infinity;
+  for (let r = 0; r <= 3 && best < 0; r++) {
+    for (let x = cx - r; x <= cx + r; x++) for (let y = cy - r; y <= cy + r; y++) {
+      for (const i of luoi.get(x + ',' + y) || []) {
+        const d = map.distance([lat, lon], [G.n[i][0] / Q, G.n[i][1] / Q]);
+        if (d < bd) { bd = d; best = i; }
+      }
+    }
+  }
+  return best < 0 ? null : { i: best, d: bd };
+}
+
+function timDuong(a, b) {
+  const n = G.n.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
+  const heap = [[0, a]]; dist[a] = 0;
+  const push = x => { heap.push(x); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  while (heap.length) {
+    const [d, u] = pop();
+    if (d > dist[u]) continue;
+    if (u === b) break;
+    for (const ei of adj[u]) {
+      const e = G.e[ei], v = e[0] === u ? e[1] : e[0], nd = d + e[2];
+      if (nd < dist[v]) { dist[v] = nd; prev[v] = ei; push([nd, v]); }
+    }
+  }
+  if (!isFinite(dist[b])) return null;
+  const canh = []; let u = b;
+  while (u !== a) { const ei = prev[u]; const e = G.e[ei]; const tu = e[0] === u ? e[1] : e[0]; canh.push([ei, tu, u]); u = tu; }
+  return { dai: dist[b], canh: canh.reverse() };
+}
+
+function noi(lv) { $('#loi-vua').innerHTML = '<b>Thủy Vương</b>' + lv; }
+
+function chiDuong() {
+  const a = nutGanNhat(diemA.lat, diemA.lng), b = nutGanNhat(diemB.lat, diemB.lng);
+  if (!a || !b || a.d > 3000 || b.d > 3000) {
+    const xa = Math.max(a ? a.d : Infinity, b ? b.d : Infinity);
+    noi(isFinite(xa) ? `Điểm này cách sông ${km(xa)}. Đoạn đó caMap không phục vụ. Bạn tự lội.` : 'Chỗ này không có sông. Ta không tới được, ta là vua dưới nước.');
+    $('#chi-duong').innerHTML = '';
+    return;
+  }
+  const kq = timDuong(a.i, b.i);
+  if (!kq) {
+    noi('Không có đường sông nào nối hai điểm này. Ta đề nghị chờ mùa nước nổi.');
+    $('#chi-duong').innerHTML = '';
+    return;
+  }
+  const pts = [];
+  const buoc = [];
+  for (const [ei, tu] of kq.canh) {
+    const e = G.e[ei];
+    let h = giaiHinh(G.g[e[4]]);
+    if (e[0] !== tu) h = h.slice().reverse();
+    if (pts.length) h = h.slice(1);
+    pts.push(...h);
+    const ten = G.t[e[3]];
+    if (buoc.length && buoc[buoc.length - 1][0] === ten) buoc[buoc.length - 1][1] += e[2];
+    else buoc.push([ten, e[2]]);
+  }
+  if (lopTuyen) lopTuyen.remove();
+  lopTuyen = L.polyline(pts, { color: '#ff6b35', weight: 5, opacity: .95 }).addTo(map);
+  map.fitBounds(lopTuyen.getBounds(), { padding: [40, 40] });
+  boi(pts);
+  const gop = [];
+  for (const s of buoc) { if (s[1] < 300 && gop.length) gop[gop.length - 1][1] += s[1]; else gop.push(s.slice()); }
+  const dong = gop.map(([ten, m], i) => `<li>${i === 0 ? 'Xuống nước, bơi theo' : (ten.includes('không tên') ? 'Quẹo vô' : 'Rẽ vào')} <b>${ten}</b> ${km(m)}</li>`).join('');
+  $('#chi-duong').innerHTML = `
+    <h2>Lộ trình · ${km(kq.dai)}</h2>
+    <ol>${dong}<li>Tới nơi. Lên bờ cẩn thận.</li></ol>
+    <h2>Thời gian dự kiến</h2>
+    <div class="eta"><span>🐟 Cá bơi (2 km/h)</span><span>${gio(kq.dai / 2000)}</span>
+      <span>🛶 Xuồng chèo (5 km/h)</span><span>${gio(kq.dai / 5000)}</span>
+      <span>🚤 Ghe máy (15 km/h)</span><span>${gio(kq.dai / 15000)}</span>
+      <span>🛵 Xe máy</span><span>caMap không hỗ trợ</span></div>
+    <p class="nho">Số đèn đỏ trên đường: 0. Biển báo: 0. Trạm thu phí: chưa phát hiện.</p>
+    <button class="nut" id="lai">Chấm lại</button>`;
+  $('#lai').onclick = datLai;
+  const loi = kq.dai > 100000 ? `Đường xa ${km(kq.dai)}. Cá bơi mất ${gio(kq.dai / 2000)}. Ta khuyên đi ghe.`
+    : kq.canh.length > 40 ? 'Đường này nhiều kênh nhỏ. Hỏi thăm bà con hai bên bờ cho chắc.'
+    : 'Đường đây. Không kẹt xe, không đèn đỏ. Cẩn thận lục bình.';
+  noi(loi);
+}
+
+function boi(pts) {
+  if (hoat) cancelAnimationFrame(hoat);
+  if (caMarker) caMarker.remove();
+  const icon = L.divIcon({ className: '', iconSize: [36, 24], iconAnchor: [18, 12],
+    html: '<svg class="ca" width="36" height="24" viewBox="0 0 34 22"><path d="M2 11c5-9 17-10 24 0-7 10-19 9-24 0z" fill="#ff6b35" stroke="#0d3b4f" stroke-width="1.2"/><path d="M26 11l7-7v14z" fill="#ff6b35" stroke="#0d3b4f" stroke-width="1.2"/><circle cx="9" cy="9" r="1.8" fill="#0d3b4f"/></svg>' });
+  caMarker = L.marker(pts[0], { icon, interactive: false }).addTo(map);
+  const dd = [0]; for (let i = 1; i < pts.length; i++) dd.push(dd[i - 1] + map.distance(pts[i - 1], pts[i]));
+  const tong = dd[dd.length - 1], thoiGian = Math.min(12000, Math.max(4000, tong / 20));
+  let t0;
+  const buoc = t => {
+    if (!t0) t0 = t;
+    const s = ((t - t0) % thoiGian) / thoiGian * tong;
+    let i = 1; while (i < dd.length - 1 && dd[i] < s) i++;
+    const f = (s - dd[i - 1]) / Math.max(1, dd[i] - dd[i - 1]);
+    const la = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, lo = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
+    caMarker.setLatLng([la, lo]);
+    const p1 = map.latLngToLayerPoint(pts[i - 1]), p2 = map.latLngToLayerPoint(pts[i]);
+    const goc = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+    const el = caMarker.getElement(); if (el) el.firstChild.style.transform = `rotate(${goc + 180}deg)`;
+    hoat = requestAnimationFrame(buoc);
+  };
+  hoat = requestAnimationFrame(buoc);
+}
+
+let ghimA, ghimB;
+function datLai() {
+  diemA = diemB = null;
+  [ghimA, ghimB, lopTuyen, caMarker].forEach(x => x && x.remove());
+  if (hoat) cancelAnimationFrame(hoat);
+  $('#chi-duong').innerHTML = '';
+  noi('Chấm một điểm đi, rồi một điểm đến. Ta chỉ đường. Đường sông thôi nha, đường bộ ta không rành.');
+}
+
+map.on('click', ev => {
+  if (!G) return;
+  if (!diemA || diemB) {
+    if (diemB) datLai();
+    diemA = ev.latlng;
+    ghimA = L.circleMarker(diemA, { radius: 7, color: '#0d3b4f', fillColor: '#f2b134', fillOpacity: 1, weight: 2 }).addTo(map).bindTooltip('Đi', { permanent: true, direction: 'top' });
+    noi('Rồi. Giờ chấm điểm đến.');
+  } else {
+    diemB = ev.latlng;
+    ghimB = L.circleMarker(diemB, { radius: 7, color: '#0d3b4f', fillColor: '#ff6b35', fillOpacity: 1, weight: 2 }).addTo(map).bindTooltip('Đến', { permanent: true, direction: 'top' });
+    noi('Để ta coi con nước…');
+    setTimeout(chiDuong, 30);
+  }
+});
+
+fetch('river.json').then(r => r.json()).then(data => {
+  G = data;
+  adj = Array.from({ length: G.n.length }, () => []);
+  G.e.forEach((e, i) => { adj[e[0]].push(i); adj[e[1]].push(i); });
+  dungLuoi();
+  const lop = L.layerGroup();
+  const ren = L.canvas({ padding: .3 });
+  G.e.forEach(e => {
+    const lon = G.t[e[3]];
+    const chinh = /^(Sông|sông)/.test(lon) && !lon.includes('không tên');
+    L.polyline(giaiHinh(G.g[e[4]]), { renderer: ren, color: '#2f8fbf', weight: chinh ? 2.4 : 1, opacity: chinh ? .9 : .55, interactive: false }).addTo(lop);
+  });
+  lop.addTo(map);
+  const tongKm = G.e.reduce((s, e) => s + e[2], 0) / 1000;
+  $('#chi-so').innerHTML = `<b>${Math.round(tongKm).toLocaleString('vi-VN')} km sông kênh</b><b>0 biển báo</b><b>0 đèn đỏ</b><b>1 Thủy Vương</b>`;
+  $('#dang-tai').remove();
+});
+</script>
+</body>
+</html>
