@@ -9,6 +9,7 @@
 <meta property="og:description" content="Không kẹt xe, không đèn đỏ, không biển báo. Thủy Vương chỉ đường.">
 <meta property="og:image" content="https://taolaolab.com/ca-map/og.png">
 <meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
@@ -167,7 +168,7 @@
 <div class="panel" id="panel">
   <div class="tay-nam"></div>
   <div class="dau">
-    <div class="app-ic"><svg width="22" height="15" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 11c5-9 17-10 24 0-7 10-19 9-24 0z" fill="#fff"/><path d="M26 11l7-7v14z" fill="#fff"/><circle cx="9" cy="9" r="1.8" fill="#0b57d0"/></svg></div>
+    <div class="app-ic"><svg width="28" height="18" viewBox="0 0 48 30" aria-hidden="true"><path d="M1.5 3 C5 7 8 11 10.5 14.5 L10.5 16 C8 19 5 22.5 2.5 26 C4 22 5.5 18.5 6 15.5 C5 11 3.5 7 1.5 3 Z M19 9 C22 5.5 23.5 2.5 24.5 0.8 C25.5 3.5 27 6 29.5 7.2 Z M22 18.5 L17.5 25 L28 19.5 Z M9 15 C15 7.5 29 5.5 39 7.6 C42.5 8.3 45.5 9.2 47.5 10.2 L32.5 15.2 L43.5 22.8 C36 25 21 23 9 15 Z" fill="#fff"/><path d="M47.5 10.2 L32.5 15.2 L43.5 22.8 Z" fill="#0a2f66"/><path d="M46.75 10.45L43.99 11.37L46.26 13.57ZM43.75 11.45L40.99 12.37L43.26 14.57ZM40.75 12.45L37.99 13.37L40.26 15.57ZM37.75 13.45L34.99 14.37L37.26 16.57ZM42.95 22.42L40.25 20.56L43.19 19.18ZM40.02 20.39L37.32 18.53L40.26 17.16ZM37.08 18.37L34.38 16.50L37.33 15.13Z" fill="#fff"/><circle cx="35.5" cy="9.6" r="1.5" fill="#0a2f66"/></svg></div>
     <div><div class="ten-app">ca<span>Map</span></div><div class="khau">Chỉ đi đường sông. Không kẹt xe, không đèn đỏ.</div></div>
   </div>
   <div class="chi-so" id="chi-so"></div>
@@ -265,8 +266,8 @@ if (glNen) glNen.on('load', function () {
 $('#zoom-vao').onclick = () => map.zoomIn();
 $('#zoom-ra').onclick = () => map.zoomOut();
 
-const CA = L.divIcon({ className: 'ca', iconSize: [38, 26], iconAnchor: [19, 13],
-  html: '<svg width="38" height="26" viewBox="0 0 34 22"><path d="M2 11c5-9 17-10 24 0-7 10-19 9-24 0z" fill="#ff6b35" stroke="#fff" stroke-width="1.6"/><path d="M26 11l7-7v14z" fill="#ff6b35" stroke="#fff" stroke-width="1.6"/><circle cx="9" cy="9" r="1.8" fill="#0d3b4f"/></svg>' });
+const CA = L.divIcon({ className: 'ca', iconSize: [58, 37], iconAnchor: [29, 18],
+  html: '<svg width="58" height="37" viewBox="-1 -1 50 32"><path d="M1.5 3 C5 7 8 11 10.5 14.5 L10.5 16 C8 19 5 22.5 2.5 26 C4 22 5.5 18.5 6 15.5 C5 11 3.5 7 1.5 3 Z M19 9 C22 5.5 23.5 2.5 24.5 0.8 C25.5 3.5 27 6 29.5 7.2 Z M22 18.5 L17.5 25 L28 19.5 Z M9 15 C15 7.5 29 5.5 39 7.6 C42.5 8.3 45.5 9.2 47.5 10.2 L32.5 15.2 L43.5 22.8 C36 25 21 23 9 15 Z" fill="#33495f" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 16 C20 19.5 30 20 35.5 17 L42.5 21.6 C35 24.2 20 22.5 12 16Z" fill="#e8f0f6"/><path d="M47.5 10.2 L32.5 15.2 L43.5 22.8 Z" fill="#7a1e1e"/><path d="M46.75 10.45L43.99 11.37L46.26 13.57ZM43.75 11.45L40.99 12.37L43.26 14.57ZM40.75 12.45L37.99 13.37L40.26 15.57ZM37.75 13.45L34.99 14.37L37.26 16.57ZM42.95 22.42L40.25 20.56L43.19 19.18ZM40.02 20.39L37.32 18.53L40.26 17.16ZM37.08 18.37L34.38 16.50L37.33 15.13Z" fill="#fff"/><circle cx="35.5" cy="9.6" r="1.6" fill="#10243a"/></svg>' });
 const PIN = L.divIcon({ className: '', iconSize: [30, 40], iconAnchor: [15, 39],
   html: '<svg width="30" height="40" viewBox="0 0 28 38" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))"><path d="M14 37s12-12.6 12-22A12 12 0 0 0 2 15c0 9.4 12 22 12 22z" fill="#ea4335" stroke="#b3261e" stroke-width="1"/><circle cx="14" cy="15" r="4.6" fill="#8c1d18"/></svg>' });
 
@@ -546,7 +547,7 @@ function boi(pts, tg) {
     if (theo && t - lanPan > 200) { map.panTo([la, lo], { animate: false }); lanPan = t; }
     const p1 = map.latLngToLayerPoint(pts[i - 1]), p2 = map.latLngToLayerPoint(pts[i]);
     const g = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-    const el = caMarker.getElement(); if (el) el.firstChild.style.transform = `rotate(${g + 180}deg)`;
+    const el = caMarker.getElement(); if (el) el.firstChild.style.transform = `rotate(${g}deg)` + (Math.abs(g) > 90 ? ' scaleY(-1)' : '');
     hoat = requestAnimationFrame(buoc);
   };
   hoat = requestAnimationFrame(buoc);
