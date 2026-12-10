@@ -275,12 +275,37 @@ map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 L.control.scale({ metric: true, imperial: false, position: 'bottomright' }).addTo(map);
 map.fitBounds([[8.7, 104.5], [11.0, 106.9]], lePad());
 // tên địa danh: ưu tiên tiếng Việt, rồi tên gốc
+// Hoàng Sa, Trường Sa là của Việt Nam: trong hai vùng này ẩn nhãn địa danh và đường biên lấy từ dữ liệu nền
+// (có tên Trung Quốc, Philippines, đơn vị hành chính "Tam Sa", "Nam Sa"), rồi tự vẽ nhãn tiếng Việt.
+const VUNG_QUAN_DAO = { type: 'MultiPolygon', coordinates: [
+  [[[110.9, 15.5], [113.3, 15.5], [113.3, 17.4], [110.9, 17.4], [110.9, 15.5]]],
+  [[[111.3, 6.6], [116.4, 6.6], [116.4, 12.2], [111.3, 12.2], [111.3, 6.6]]],
+] };
+const NHAN_QUAN_DAO = [
+  ['Quần đảo Hoàng Sa\n(Việt Nam)', 16.35, 112.05, 1], ['Quần đảo Trường Sa\n(Việt Nam)', 9.9, 113.6, 1],
+  ['Đảo Phú Lâm', 16.834, 112.335, 0], ['Đảo Hoàng Sa', 16.533, 111.607, 0],
+  ['Đảo Trường Sa Lớn', 8.646, 111.920, 0], ['Đảo Song Tử Tây', 11.430, 114.333, 0], ['Đảo Thị Tứ', 11.054, 114.284, 0],
+  ['Đảo Ba Bình', 10.377, 114.365, 0], ['Đảo Nam Yết', 10.180, 114.362, 0], ['Đảo Sinh Tồn', 9.885, 114.329, 0],
+];
 const glNen = nen.getMaplibreMap();
 if (glNen) glNen.on('load', function () {
+  const ngoaiVung = ['!', ['within', VUNG_QUAN_DAO]];
   for (const l of this.getStyle().layers) {
     if (l.type === 'symbol' && this.getLayoutProperty(l.id, 'text-field') && !/shield|ref/.test(l.id))
-      this.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:vi'], ['get', 'name'], ['get', 'name_en']]);
+      this.setLayoutProperty(l.id, 'text-field', ['match', ['get', 'name'], ['长沙市', '長沙市'], 'Trường Sa (Hồ Nam)',
+        ['coalesce', ['get', 'name:vi'], ['get', 'name'], ['get', 'name_en']]]);
+    if (['place', 'poi', 'aerodrome_label', 'boundary', 'mountain_peak'].includes(l['source-layer']))
+      this.setFilter(l.id, l.filter ? ['all', l.filter, ngoaiVung] : ngoaiVung);
   }
+  this.addSource('quan-dao-vn', { type: 'geojson', data: { type: 'FeatureCollection', features: NHAN_QUAN_DAO.map(([ten, la, lo, lon]) => ({
+    type: 'Feature', properties: { ten, lon }, geometry: { type: 'Point', coordinates: [lo, la] } })) } });
+  const chu = { 'text-color': '#334155', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 };
+  this.addLayer({ id: 'quan-dao-vn', type: 'symbol', source: 'quan-dao-vn', minzoom: 3, filter: ['==', ['get', 'lon'], 1],
+    layout: { 'text-field': ['get', 'ten'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 7, 15],
+      'text-letter-spacing': .04, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: chu });
+  this.addLayer({ id: 'dao-vn', type: 'symbol', source: 'quan-dao-vn', minzoom: 8, filter: ['==', ['get', 'lon'], 0],
+    layout: { 'text-field': ['get', 'ten'], 'text-font': ['Noto Sans Italic'], 'text-size': 12, 'text-offset': [0, .9], 'text-anchor': 'top',
+      'icon-image': '', 'text-allow-overlap': false }, paint: chu });
 });
 $('#zoom-vao').onclick = () => map.zoomIn();
 $('#zoom-ra').onclick = () => map.zoomOut();
