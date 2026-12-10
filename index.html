@@ -109,6 +109,23 @@
   .xoay { width: 20px; height: 20px; border: 3px solid var(--xanh-nhat); border-top-color: var(--xanh); border-radius: 50%; animation: xoay .8s linear infinite; }
   @keyframes xoay { to { transform: rotate(360deg); } }
 
+  .tim { position: relative; }
+  .goi-y { position: absolute; z-index: 5; left: 44px; right: 56px; background: #fff; border-radius: 12px; box-shadow: var(--bong); padding: 4px 0; max-height: 300px; overflow-y: auto; }
+  .gy { display: flex; gap: 10px; align-items: flex-start; width: 100%; border: 0; background: none; text-align: left; padding: 8px 12px; cursor: pointer; }
+  .gy:hover, .gy.chon { background: var(--xam); }
+  .gy-ic { flex: 0 0 18px; font-size: 15px; line-height: 1.3; }
+  .gy b { display: block; font-weight: 600; font-size: 13.5px; }
+  .gy small { display: block; color: var(--phu); font-size: 12px; }
+  .gy-cuoi { padding: 6px 12px 4px; font-size: 11px; color: #80868b; }
+  .chot { font-size: 20px; line-height: 30px; width: 30px; height: 30px; text-align: center; background: #fff; border: 2px solid #d93025; border-radius: 50%; box-shadow: var(--bong); cursor: pointer; }
+  .que { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .que td { padding: 9px 4px; border-bottom: 1px solid var(--vien); vertical-align: top; }
+  .que tr { cursor: pointer; }
+  .que tr:hover td { background: #f6f9fe; }
+  .que td:first-child { padding-left: 16px; font-weight: 600; }
+  .que td:last-child { padding-right: 16px; text-align: right; }
+  .que small { display: block; color: var(--phu); font-weight: 400; font-size: 12px; }
+  .tre { color: #b3261e; }
   .cho { display: inline-flex; align-items: center; gap: 4px; background: #fff; border-radius: 99px; padding: 3px 10px 3px 6px; box-shadow: var(--bong); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
   .ca svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 
@@ -149,6 +166,8 @@
 
 <div class="chips">
   <button class="chip" id="chip-cho" type="button">🛶 Chợ nổi</button>
+  <button class="chip" id="chip-tet" type="button">🧧 Về quê ăn Tết</button>
+  <button class="chip" id="chip-chot" type="button">🎣 Báo chốt</button>
   <button class="chip" id="chip-nuoc" type="button">🌊 Mùa nước nổi</button>
   <button class="chip" id="chip-lb" type="button">🌿 Lục bình</button>
   <button class="chip" id="chip-xang" type="button">⛽ Cây xăng</button>
@@ -178,13 +197,13 @@
       <svg width="16" height="20" viewBox="0 0 28 38"><path d="M14 37s12-12.6 12-22A12 12 0 0 0 2 15c0 9.4 12 22 12 22z" fill="#ea4335"/><circle cx="14" cy="15" r="4.5" fill="#fff"/></svg>
     </div>
     <div class="o-nhap">
-      <input id="o-tu" list="ds-dia-danh" placeholder="Chọn điểm đi, hoặc chấm trên bản đồ" autocomplete="off" aria-label="Điểm đi">
-      <input id="o-den" list="ds-dia-danh" placeholder="Chọn điểm đến" autocomplete="off" aria-label="Điểm đến">
+      <input id="o-tu" placeholder="Gõ tên xã, phường, chợ… hoặc chấm bản đồ" autocomplete="off" aria-label="Điểm đi">
+      <input id="o-den" placeholder="Gõ điểm đến" autocomplete="off" aria-label="Điểm đến">
     </div>
     <button class="doi" id="doi" type="button" title="Đổi chiều" aria-label="Đổi chiều">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/></svg>
     </button>
-    <datalist id="ds-dia-danh"></datalist>
+    <div class="goi-y" id="goi-y" hidden></div>
   </div>
   <div class="che-do" id="che-do"></div>
   <div class="cuon">
@@ -195,6 +214,7 @@
     <div id="ket-qua"></div>
     <div class="gioi-thieu">
       <p>caMap là bản đồ chỉ đường dành cho cá, ghe và người không muốn kẹt xe. Hiện phục vụ miền Tây và TP.HCM: chỉ đi theo sông và kênh có trên OpenStreetMap. Điểm nào cách sông quá 3 km thì caMap không chịu trách nhiệm, bạn tự lội. Mùa nước nổi thì 10 km.</p>
+      <p>Mới: gõ địa chỉ thật để tìm (dữ liệu <a href="https://photon.komoot.io">Photon</a>), Báo chốt cần thủ để cá đi vòng, Về quê ăn Tết tính sẵn ngày phải xuất phát.</p>
       <p>Tính năng đang phát triển: đếm giây đèn đỏ (đếm được tới 3), cảnh báo nước ròng, né lục bình.</p>
       <p>Dữ liệu sông, kênh © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Bản đồ nền <a href="https://openfreemap.org">OpenFreeMap</a>. Vẽ bằng <a href="https://leafletjs.com">Leaflet</a>. Không dùng để đi lại thật.</p>
       <p>Trân trọng,<br>Harry Truong · Founder, caMap · <a href="https://taolaolab.com">Taolao Lab</a></p>
@@ -244,7 +264,6 @@ const lePad = () => hep()
   ? { paddingTopLeft: [24, 110], paddingBottomRight: [72, $('#panel').offsetHeight + 24] }
   : { paddingTopLeft: [440, 70], paddingBottomRight: [70, 40] };
 
-$('#ds-dia-danh').innerHTML = DIA_DANH.map(([t]) => `<option value="${esc(t)}">`).join('');
 
 const map = L.map('ban-do', { preferCanvas: true, zoomControl: false });
 const nen = L.maplibreGL({
@@ -272,7 +291,7 @@ const PIN = L.divIcon({ className: '', iconSize: [30, 40], iconAnchor: [15, 39],
   html: '<svg width="30" height="40" viewBox="0 0 28 38" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))"><path d="M14 37s12-12.6 12-22A12 12 0 0 0 2 15c0 9.4 12 22 12 22z" fill="#ea4335" stroke="#b3261e" stroke-width="1"/><circle cx="14" cy="15" r="4.6" fill="#8c1d18"/></svg>' });
 
 let G, adj, luoi, lopTuyen, caMarker, hoat, ghimA, ghimB, kq = null;
-let diemA = null, diemB = null, tenA = '', tenB = '', toc = 2000, theo = false;
+let diemA = null, diemB = null, tenA = '', tenB = '', toc = 2000, theo = false, dangQue = false;
 
 function giaiHinh(flat) {
   const pts = []; let la = 0, lo = 0;
@@ -303,7 +322,8 @@ function nutGanNhat(lat, lon) {
   return best < 0 ? null : { i: best, d: bd };
 }
 
-function timDuong(a, b) {
+// ne: tập cạnh gần chốt cần thủ, đi qua thì bị tính rất xa nên tuyến sẽ vòng tránh nếu có đường khác
+function dijkstra(a, b, ne) {
   const n = G.n.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
   const heap = [[0, a]]; dist[a] = 0;
   const push = x => { heap.push(x); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
@@ -313,14 +333,18 @@ function timDuong(a, b) {
     if (d > dist[u]) continue;
     if (u === b) break;
     for (const ei of adj[u]) {
-      const e = G.e[ei], v = e[0] === u ? e[1] : e[0], nd = d + e[2];
+      const e = G.e[ei], v = e[0] === u ? e[1] : e[0], nd = d + (ne && ne.has(ei) ? e[2] * 30 + 20000 : e[2]);
       if (nd < dist[v]) { dist[v] = nd; prev[v] = ei; push([nd, v]); }
     }
   }
+  return { dist, prev };
+}
+function timDuong(a, b, ne) {
+  const { dist, prev } = dijkstra(a, b, ne);
   if (!isFinite(dist[b])) return null;
-  const canh = []; let u = b;
-  while (u !== a) { const ei = prev[u]; const e = G.e[ei]; const tu = e[0] === u ? e[1] : e[0]; canh.push([ei, tu, u]); u = tu; }
-  return { dai: dist[b], canh: canh.reverse() };
+  const canh = []; let u = b, dai = 0;
+  while (u !== a) { const ei = prev[u]; const e = G.e[ei]; const tu = e[0] === u ? e[1] : e[0]; canh.push([ei, tu, u]); dai += e[2]; u = tu; }
+  return { dai, canh: canh.reverse() };
 }
 
 // hướng la bàn (độ) từ p tới q, dương là theo chiều kim đồng hồ
@@ -367,6 +391,107 @@ $('#chip-lb').onclick = () => noi('Lục bình trôi nhanh quá, ta vẽ không 
 $('#chip-xang').onclick = () => noi('Cá không đổ xăng. Ghe máy thì ghé chợ nổi hỏi bà con.');
 $('#chip-ket').onclick = () => noi('Kẹt xe trên sông: 0 chỗ. Kẹt lục bình: chưa đếm.');
 
+// báo chốt cần thủ: người dùng chấm chỗ có cần câu, lưới, đáy; tuyến đi vòng tránh các khúc trong 250 m quanh chốt
+const BAN_KINH_CHOT = 250;
+let baoChot = false, hopCanh = null, canhChot = new Set(), chotCanh = [];
+const chot = [], lopChot = L.layerGroup().addTo(map);
+const ICON_CHOT = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: '<div class="chot" title="Chốt cần thủ. Bấm để gỡ">🎣</div>' });
+function hinhCanh(ei) {
+  if (!hopCanh) hopCanh = new Array(G.e.length);
+  if (!hopCanh[ei]) {
+    const pts = giaiHinh(G.g[G.e[ei][4]]);
+    let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
+    for (const [la, lo] of pts) { a = Math.min(a, la); b = Math.max(b, la); c = Math.min(c, lo); d = Math.max(d, lo); }
+    hopCanh[ei] = { pts, hop: [a, b, c, d] };
+  }
+  return hopCanh[ei];
+}
+// khoảng cách (m) từ điểm c tới đoạn p-q, đủ chính xác ở vài km
+function kcDoan(c, p, q) {
+  const kx = 111320 * Math.cos(c.lat * Math.PI / 180), ky = 110540;
+  const ax = (p[1] - c.lng) * kx, ay = (p[0] - c.lat) * ky, bx = (q[1] - c.lng) * kx, by = (q[0] - c.lat) * ky;
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0;
+  return Math.hypot(ax + t * dx, ay + t * dy);
+}
+function canhGanChot(c) {
+  const s = new Set(), dl = BAN_KINH_CHOT / 110540, dn = BAN_KINH_CHOT / (111320 * Math.cos(c.lat * Math.PI / 180));
+  for (let ei = 0; ei < G.e.length; ei++) {
+    if (G.t[G.e[ei][3]] === LOI) continue;
+    const { pts, hop } = hinhCanh(ei);
+    if (c.lat < hop[0] - dl || c.lat > hop[1] + dl || c.lng < hop[2] - dn || c.lng > hop[3] + dn) continue;
+    for (let i = 1; i < pts.length; i++) if (kcDoan(c, pts[i - 1], pts[i]) < BAN_KINH_CHOT) { s.add(ei); break; }
+  }
+  return s;
+}
+function tinhCanhChot() {
+  if (!G) return;
+  chotCanh = chot.map(canhGanChot);
+  canhChot = new Set(chotCanh.flatMap(x => [...x]));
+}
+function veChot() {
+  lopChot.clearLayers();
+  chot.forEach((c, j) => L.marker(c, { icon: ICON_CHOT, zIndexOffset: 1500 }).on('click', () => goChot(j)).addTo(lopChot));
+  $('#chip-chot').textContent = baoChot ? '🎣 Đang báo chốt: chấm lên sông' : chot.length ? `🎣 Báo chốt (${chot.length})` : '🎣 Báo chốt';
+}
+function sauKhiDoiChot(lv) {
+  tinhCanhChot(); veChot();
+  if (diemA && diemB) { chiDuong(); return; }
+  ghiLink(); if (lv) noi(lv);
+}
+function themChot(ll, imLang) {
+  if (chot.length >= 20) return noi('20 chốt rồi. Khúc này cần thủ đông quá, ta đề nghị đổi sông.');
+  chot.push(ll);
+  if (imLang) return veChot();
+  sauKhiDoiChot(`Đã ghi chốt thứ ${chot.length}. Ta sẽ né trong vòng ${BAN_KINH_CHOT} m. Bấm vô chốt để gỡ.`);
+}
+function goChot(j) {
+  chot.splice(j, 1);
+  sauKhiDoiChot(chot.length ? `Gỡ rồi. Còn ${chot.length} chốt.` : 'Hết chốt. Sông sạch.');
+}
+$('#chip-chot').onclick = () => {
+  baoChot = !baoChot;
+  $('#chip-chot').classList.toggle('bat', baoChot);
+  veChot();
+  noi(baoChot ? 'Thấy cần thủ, lưới, đáy ở đâu thì chấm vô đó. Ta tìm đường vòng. Chia sẻ link thì chốt đi theo, bạn bè cũng né được.'
+    : chot.length ? `Đã báo ${chot.length} chốt. Giờ chấm điểm đi, điểm đến như thường.` : CHAO);
+};
+
+// về quê ăn Tết: một lần Dijkstra từ điểm đi tới mọi thành phố, tính ngày phải xuất phát để kịp mùng 1
+const MUNG_1 = new Date(2027, 1, 6);
+function veQue() {
+  if (!G) return;
+  const tu = diemA ? [tenA, diemA.lat, diemA.lng] : THANH_PHO[0];
+  const a = nutGanNhat(tu[1], tu[2]);
+  if (!a || a.d > gioiHan()) return noi('Điểm đi xa sông quá. Chấm lại điểm đi gần sông giùm ta.');
+  const goc = L.latLng(tu[1], tu[2]), tenGoc = tu[0];
+  if (diemB) datLai(); else xoaTuyen();
+  diemA = goc; tenA = tenGoc; $('#o-tu').value = tenGoc; veGhim();
+  dangQue = true;
+  const { dist } = dijkstra(a.i, -1, chot.length ? canhChot : null);
+  const ngay = Math.ceil((MUNG_1 - new Date()) / 864e5);
+  const tenChe = CHE_DO.find(c => c[2] === toc)[1].toLowerCase();
+  const hang = THANH_PHO.filter(d => d[0] !== tenGoc).map(([t, la, lo]) => {
+    const b = nutGanNhat(la, lo);
+    return { t, la, lo, m: b && b.d <= gioiHan() ? dist[b.i] : Infinity };
+  }).filter(h => isFinite(h.m) && h.m > 2000).sort((x, y) => x.m - y.m);
+  const ngayDi = h => new Date(MUNG_1 - h.m / toc * 36e5);
+  const fmt = d => d.getDate() + '/' + (d.getMonth() + 1);
+  $('#ket-qua').innerHTML = `
+    <div class="tom-tat">
+      <div class="tg">Về quê ăn Tết <span class="km">bằng đường sông</span></div>
+      <div class="phu">Từ ${esc(tenGoc)} · mùng 1 Tết là 6/2/2027${ngay > 0 ? `, còn ${ngay} ngày` : ''} · đang tính theo ${esc(tenChe)}</div>
+    </div>
+    <table class="que">${hang.map((h, i) => { const d = ngayDi(h), tre = d < new Date();
+      return `<tr data-i="${i}"><td>${esc(h.t)}<small>${km(h.m)}</small></td><td>${gio(h.m / toc)}</td><td class="${tre ? 'tre' : ''}">${tre ? 'Trễ rồi.<small>Ăn Tết năm sau</small>' : 'Đi trước ' + fmt(d) + '<small>để kịp mùng 1</small>'}</td></tr>`; }).join('')}</table>`;
+  $('#ket-qua').querySelectorAll('tr').forEach(tr => tr.onclick = () => { const h = hang[+tr.dataset.i]; datDiem('B', L.latLng(h.la, h.lo), h.t); });
+  const xa = hang[hang.length - 1];
+  noi(xa ? `Về ${xa.t} thì ${tenChe} mất ${gio(xa.m / toc)}, phải đi trước ${fmt(ngayDi(xa))}. Bấm vô một tỉnh để ta vẽ đường.` : 'Từ đây không về được tỉnh nào bằng đường sông. Ăn Tết tại chỗ.');
+  map.fitBounds([[8.7, 104.5], [11.0, 106.9]], lePad());
+  const cuon = $('.cuon'); cuon.scrollTop = $('#ket-qua').offsetTop - cuon.offsetTop;
+}
+$('#chip-tet').onclick = veQue;
+
 // chế độ di chuyển
 $('#che-do').innerHTML = CHE_DO.map(([i, t, v]) => `<button type="button" title="${t}" class="${v ? '' : 'khong'}"><span class="i">${i}</span><span class="t">${t}</span></button>`).join('');
 const nutCheDo = [...$('#che-do').children];
@@ -383,6 +508,7 @@ nutCheDo.forEach((b, i) => b.onclick = () => {
   const [, ten, v] = CHE_DO[i];
   if (!v) return noi('Xe máy: caMap không hỗ trợ. Ta là vua dưới nước, không phải vua đường bộ.');
   toc = v; capNhatCheDo();
+  if (dangQue) return veQue();
   if (kq) noi(`${ten}: ${gio(kq.dai / toc)}. ${v === 2000 ? 'Cá bơi chậm nhưng chắc.' : v === 5000 ? 'Chèo đều tay, mỏi thì ghé chợ nổi.' : 'Ghe máy nhanh, nhớ né lục bình.'}`);
 });
 
@@ -395,7 +521,7 @@ function veGhim() {
 function xoaTuyen() {
   [lopTuyen, caMarker].forEach(x => x && x.remove()); lopTuyen = caMarker = null;
   if (hoat) cancelAnimationFrame(hoat);
-  kq = null; theo = false;
+  kq = null; theo = false; dangQue = false;
   $('#ket-qua').innerHTML = '';
   capNhatCheDo();
 }
@@ -405,7 +531,7 @@ function datLai() {
   diemA = diemB = null; tenA = tenB = '';
   $('#o-tu').value = $('#o-den').value = '';
   veGhim();
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  ghiLink();
   noi(CHAO);
 }
 
@@ -422,7 +548,7 @@ function cham(ll) {
   if (diemA && diemB) datLai();
   datDiem(diemA ? 'B' : 'A', ll, tenGan(ll));
 }
-map.on('click', ev => cham(ev.latlng));
+map.on('click', ev => baoChot ? themChot(ev.latlng) : cham(ev.latlng));
 
 function chiDuong() {
   xoaTuyen();
@@ -432,8 +558,11 @@ function chiDuong() {
     noi(isFinite(xa) ? `Điểm này cách sông ${km(xa)}. Đoạn đó caMap không phục vụ. Bạn tự lội.` : 'Chỗ này không có sông. Ta không tới được, ta là vua dưới nước.');
     return;
   }
-  const k = timDuong(a.i, b.i);
-  if (!k) { noi('Không có đường sông nào nối hai điểm này. Ta đề nghị chờ mùa nước nổi.'); return; }
+  const k0 = timDuong(a.i, b.i);
+  if (!k0) { noi('Không có đường sông nào nối hai điểm này. Ta đề nghị chờ mùa nước nổi.'); return; }
+  const k = chot.length ? timDuong(a.i, b.i, canhChot) : k0;
+  const quaChot = kk => chot.filter((c, j) => kk.canh.some(([ei]) => chotCanh[j].has(ei))).length;
+  const chotThang = chot.length ? quaChot(k0) : 0, chotCon = chot.length ? quaChot(k) : 0;
   const pts = [], buoc = [];
   for (const [ei, tu] of k.canh) {
     const e = G.e[ei];
@@ -448,7 +577,7 @@ function chiDuong() {
   }
   const gop = [];
   for (const s of buoc) { if (s.m < 300 && gop.length) gop[gop.length - 1].m += s.m; else gop.push({ ...s }); }
-  kq = { dai: k.dai, pts, gop };
+  kq = { dai: k.dai, pts, gop, chotThang, chotCon, vong: k.dai - k0.dai };
 
   lopTuyen = L.layerGroup([
     L.polyline(pts, { color: '#0b57d0', weight: 9, opacity: 1, lineJoin: 'round', lineCap: 'round', interactive: false }),
@@ -459,9 +588,12 @@ function chiDuong() {
   capNhatCheDo();
   map.fitBounds(L.latLngBounds(pts), lePad());
   boi(pts);
-  history.replaceState(null, '', '#tu=' + toaDo(diemA) + '&den=' + toaDo(diemB) + (nuocNoi ? '&nuoc=noi' : ''));
+  ghiLink();
 
-  const loi = k.dai > 100000 ? `Đường xa ${km(k.dai)}. Cá bơi mất ${gio(k.dai / 2000)}. Ta khuyên đi ghe.`
+  const loi = chotThang ? (chotCon === 0 ? `Né được ${chotThang} chốt cần thủ, đi vòng thêm ${km(Math.max(0, k.dai - k0.dai))}. Không ai thấy cá.`
+      : chotCon < chotThang ? `Né được ${chotThang - chotCon} chốt. Còn ${chotCon} chốt không có đường vòng, bơi lẹ qua.`
+      : `Đường này phải đi ngang ${chotCon} chốt, không có đường vòng. Bơi lẹ, đừng ngó mồi.`)
+    : k.dai > 100000 ? `Đường xa ${km(k.dai)}. Cá bơi mất ${gio(k.dai / 2000)}. Ta khuyên đi ghe.`
     : k.canh.length > 40 ? 'Đường này nhiều kênh nhỏ. Hỏi thăm bà con hai bên bờ cho chắc.'
     : 'Đường đây. Không kẹt xe, không đèn đỏ. Cẩn thận lục bình.';
   const xaNhat = Math.max(a.d, b.d);
@@ -490,7 +622,7 @@ function veKetQua() {
   $('#ket-qua').innerHTML = `
     <div class="tom-tat">
       <div class="tg"><span id="tg-lon"></span> <span class="km">(${km(dai)})</span></div>
-      <div class="phu">Tuyến nhanh nhất · ${gop.length - 1} lần quẹo · 0 đèn đỏ · 0 biển báo</div>
+      <div class="phu">${kq.chotThang ? (kq.chotCon ? `Đi ngang ${kq.chotCon} chốt cần thủ` : `Né ${kq.chotThang} chốt cần thủ`) : 'Tuyến nhanh nhất'} · ${gop.length - 1} lần quẹo · 0 đèn đỏ · 0 biển báo</div>
       <div class="hang-nut">
         <button class="nut chinh" id="bat-dau" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 19-7-4-7 4z"/></svg><span>Bắt đầu</span></button>
         <button class="nut" id="chia-se" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Chia sẻ</button>
@@ -553,22 +685,73 @@ function boi(pts, tg) {
   hoat = requestAnimationFrame(buoc);
 }
 
-// ô nhập điểm
+// ô nhập điểm: địa danh có sẵn trước, rồi tìm địa chỉ thật trên OpenStreetMap (Photon)
 function timDiaDanh(s) {
   const k = boDau(s); if (!k) return null;
   return DIA_DANH.find(d => boDau(d[0]) === k) || DIA_DANH.find(d => boDau(d[0]).includes(k)) || null;
 }
+const goiY = $('#goi-y');
+let oDang = null, hangGY = [], chonGY = -1, henGY = 0, lanGY = 0;
+function veGoiY(dangDo) {
+  if (!oDang || (!hangGY.length && !dangDo)) { goiY.hidden = true; return; }
+  goiY.style.top = (oDang.offsetTop + oDang.offsetHeight + 4) + 'px';
+  goiY.innerHTML = hangGY.map((h, i) => `<button type="button" class="gy${i === chonGY ? ' chon' : ''}" data-i="${i}"><span class="gy-ic">${h.ic}</span><span><b>${esc(h.ten)}</b>${h.phu ? `<small>${esc(h.phu)}</small>` : ''}</span></button>`).join('')
+    + (dangDo ? '<div class="gy-cuoi">Thủy Vương đang dò…</div>' : hangGY.some(h => h.osm) ? '<div class="gy-cuoi">Địa chỉ từ OpenStreetMap (Photon)</div>' : '');
+  goiY.hidden = false;
+}
+function anGoiY() { hangGY = []; chonGY = -1; lanGY++; clearTimeout(henGY); goiY.hidden = true; }
+function chonGoiY(i) {
+  const h = hangGY[i], o = oDang; if (!h || !o) return;
+  anGoiY();
+  o.blur();
+  datDiem(o.id === 'o-tu' ? 'A' : 'B', L.latLng(h.lat, h.lon), h.ten);
+  if (!(diemA && diemB)) map.setView([h.lat, h.lon], Math.max(map.getZoom(), 12));
+}
+goiY.addEventListener('mousedown', e => { const b = e.target.closest('.gy'); if (b) { e.preventDefault(); chonGoiY(+b.dataset.i); } });
+const TEN_LOAI = { city: 'Thành phố', town: 'Thị trấn', village: 'Làng', hamlet: 'Ấp', suburb: 'Khu vực', river: 'Đường thủy', canal: 'Kênh', stream: 'Rạch', marketplace: 'Chợ' };
+async function doPhoton(q, lan) {
+  try {
+    const u = 'https://photon.komoot.io/api/?' + new URLSearchParams({ q, limit: 7, lang: 'default', lat: 10.2, lon: 105.8, bbox: '104.4,8.4,107.3,11.4' });
+    const j = await (await fetch(u)).json();
+    if (lan !== lanGY) return;
+    const da = new Set(hangGY.map(h => boDau(h.ten)));
+    for (const f of j.features || []) {
+      const p = f.properties, [lon, lat] = f.geometry.coordinates;
+      const ten = p.name || [p.housenumber, p.street].filter(Boolean).join(' ');
+      if (!ten || da.has(boDau(ten))) continue;
+      da.add(boDau(ten));
+      const phu = [TEN_LOAI[p.osm_value], p.street && p.name ? p.street : '', p.district, p.city || p.county, p.state].filter((x, i, a) => x && x !== ten && a.indexOf(x) === i).join(', ');
+      hangGY.push({ ten, phu, lat, lon, osm: true, ic: p.osm_key === 'waterway' ? '🌊' : p.osm_key === 'place' || p.osm_key === 'boundary' ? '📍' : '🏠' });
+    }
+    veGoiY(false);
+    if (!hangGY.length) noi(`Ta dò không ra "${q}". Gõ thêm tên xã, huyện, hoặc chấm trên bản đồ.`);
+  } catch { if (lan === lanGY) { veGoiY(false); noi('Mạng chập chờn, ta dò không được. Chấm trên bản đồ giùm ta.'); } }
+}
 [['#o-tu', 'A'], ['#o-den', 'B']].forEach(([id, loai]) => {
   const o = $(id);
-  const thu = khop => {
-    if (!G || !o.value.trim() || o.value === (loai === 'A' ? tenA : tenB)) return;
-    const d = timDiaDanh(o.value);
-    if (d && (!khop || boDau(d[0]) === boDau(o.value))) datDiem(loai, L.latLng(d[1], d[2]), d[0]);
-    else if (!khop) noi(`Ta không biết "${o.value}" ở đâu. Chấm trên bản đồ giùm ta.`);
-  };
-  o.addEventListener('input', () => thu(true));
-  o.addEventListener('change', () => thu(false));
-  o.addEventListener('keydown', e => { if (e.key === 'Enter') o.blur(); });
+  o.addEventListener('focus', () => { oDang = o; });
+  o.addEventListener('input', () => {
+    oDang = o; lanGY++; clearTimeout(henGY); chonGY = -1;
+    const v = o.value.trim();
+    if (!G || !v) { anGoiY(); return; }
+    const k = boDau(v);
+    hangGY = DIA_DANH.filter(d => boDau(d[0]).includes(k)).slice(0, 4).map(d => ({ ten: d[0], phu: d[0].startsWith('Chợ nổi') ? 'Chợ nổi' : 'Thành phố', lat: d[1], lon: d[2], ic: d[0].startsWith('Chợ nổi') ? '🛶' : '🏙️' }));
+    if (v.length >= 3) { const lan = lanGY; veGoiY(true); henGY = setTimeout(() => doPhoton(v, lan), 350); }
+    else veGoiY(false);
+  });
+  o.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!hangGY.length) return;
+      e.preventDefault();
+      chonGY = (chonGY + (e.key === 'ArrowDown' ? 1 : hangGY.length - 1) + (chonGY < 0 && e.key === 'ArrowUp' ? 1 : 0)) % hangGY.length;
+      veGoiY(false);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (hangGY.length) chonGoiY(Math.max(0, chonGY));
+      else { const d = timDiaDanh(o.value); if (d) { o.blur(); datDiem(loai, L.latLng(d[1], d[2]), d[0]); } }
+    } else if (e.key === 'Escape') { anGoiY(); o.blur(); }
+  });
+  o.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== o) { if (oDang === o) anGoiY(); if (!o.value.trim() || o.value !== (loai === 'A' ? tenA : tenB)) o.value = loai === 'A' ? tenA : tenB; } }, 150));
 });
 $('#doi').onclick = () => {
   [diemA, diemB] = [diemB, diemA]; [tenA, tenB] = [tenB, tenA];
@@ -589,12 +772,22 @@ $('#dinh-vi').onclick = () => {
 };
 
 const toaDo = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+function ghiLink() {
+  const h = [];
+  if (diemA && diemB && kq) h.push('tu=' + toaDo(diemA), 'den=' + toaDo(diemB));
+  if (nuocNoi) h.push('nuoc=noi');
+  if (chot.length) h.push('chot=' + chot.map(toaDo).join('_'));
+  history.replaceState(null, '', h.length ? '#' + h.join('&') : location.pathname + location.search);
+}
 function docLink() {
   const q = new URLSearchParams(location.hash.slice(1));
   const doc = k => { const v = (q.get(k) || '').split(',').map(Number); return v.length === 2 && v.every(isFinite) ? L.latLng(v[0], v[1]) : null; };
   const a = doc('tu'), b = doc('den');
   if (q.get('nuoc') === 'noi') datNuocNoi(true);
+  for (const v of (q.get('chot') || '').split('_')) { const c = v.split(',').map(Number); if (c.length === 2 && c.every(isFinite)) themChot(L.latLng(c[0], c[1]), true); }
+  if (chot.length) tinhCanhChot();
   if (a && b) { datDiem('A', a, tenGan(a)); datDiem('B', b, tenGan(b)); }
+  else if (q.has('que')) veQue();
 }
 
 fetch('river.json').then(r => r.json()).then(data => {
