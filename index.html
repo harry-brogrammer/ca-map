@@ -118,6 +118,10 @@
   .gy small { display: block; color: var(--phu); font-size: 12px; }
   .gy-cuoi { padding: 6px 12px 4px; font-size: 11px; color: #80868b; }
   .chot { font-size: 20px; line-height: 30px; width: 30px; height: 30px; text-align: center; background: #fff; border: 2px solid #d93025; border-radius: 50%; box-shadow: var(--bong); cursor: pointer; }
+  .cong { position: relative; transform: translate(-7px, -50%); display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 2px solid #1e8e3e; color: #137333; border-radius: 8px; padding: 2px 7px; font-size: 11.5px; font-weight: 700; white-space: nowrap; box-shadow: var(--bong); cursor: pointer; }
+  .cong::before { content: ''; flex: 0 0 8px; height: 8px; margin-left: -3px; border-radius: 50%; background: currentColor; }
+  .cong.dong { border-color: #d93025; color: #b3261e; }
+  .lb.cong-b { color: #b3261e; }
   .que { width: 100%; border-collapse: collapse; font-size: 13px; }
   .que td { padding: 9px 4px; border-bottom: 1px solid var(--vien); vertical-align: top; }
   .que tr { cursor: pointer; }
@@ -169,6 +173,7 @@
   <button class="chip" id="chip-tet" type="button">🧧 Về quê ăn Tết</button>
   <button class="chip" id="chip-chot" type="button">🎣 Báo chốt</button>
   <button class="chip" id="chip-nuoc" type="button">🌊 Mùa nước nổi</button>
+  <button class="chip" id="chip-trieu" type="button">🚧 Triều cường</button>
   <button class="chip" id="chip-lb" type="button">🌿 Lục bình</button>
   <button class="chip" id="chip-xang" type="button">⛽ Cây xăng</button>
   <button class="chip" id="chip-ket" type="button">🚦 Kẹt xe</button>
@@ -214,7 +219,7 @@
     <div id="ket-qua"></div>
     <div class="gioi-thieu">
       <p>caMap là bản đồ chỉ đường dành cho cá, ghe và người không muốn kẹt xe. Hiện phục vụ miền Tây và TP.HCM: chỉ đi theo sông và kênh có trên OpenStreetMap. Điểm nào cách sông quá 3 km thì caMap không chịu trách nhiệm, bạn tự lội. Mùa nước nổi thì 10 km.</p>
-      <p>Mới: gõ địa chỉ thật để tìm (dữ liệu <a href="https://photon.komoot.io">Photon</a>), Báo chốt cần thủ để cá đi vòng, Về quê ăn Tết tính sẵn ngày phải xuất phát.</p>
+      <p>Mới: gõ địa chỉ thật để tìm (dữ liệu <a href="https://photon.komoot.io">Photon</a>), Báo chốt cần thủ để cá đi vòng, Về quê ăn Tết tính sẵn ngày phải xuất phát. Triều cường: 6 cống ngăn triều TP.HCM đóng lại, cá phải đi vòng hoặc chờ triều xuống.</p>
       <p>Tính năng đang phát triển: đếm giây đèn đỏ (đếm được tới 3), cảnh báo nước ròng, né lục bình.</p>
       <p>Dữ liệu sông, kênh © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Bản đồ nền <a href="https://openfreemap.org">OpenFreeMap</a>. Vẽ bằng <a href="https://leafletjs.com">Leaflet</a>. Không dùng để đi lại thật.</p>
       <p>Trân trọng,<br>Harry Truong · Founder, caMap · <a href="https://taolaolab.com">Taolao Lab</a></p>
@@ -348,7 +353,8 @@ function nutGanNhat(lat, lon) {
 }
 
 // ne: tập cạnh gần chốt cần thủ, đi qua thì bị tính rất xa nên tuyến sẽ vòng tránh nếu có đường khác
-function dijkstra(a, b, ne) {
+// chan: tập cạnh đi qua cống đang đóng, không đi được
+function dijkstra(a, b, ne, chan) {
   const n = G.n.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
   const heap = [[0, a]]; dist[a] = 0;
   const push = x => { heap.push(x); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
@@ -358,14 +364,15 @@ function dijkstra(a, b, ne) {
     if (d > dist[u]) continue;
     if (u === b) break;
     for (const ei of adj[u]) {
+      if (chan && chan.has(ei)) continue;
       const e = G.e[ei], v = e[0] === u ? e[1] : e[0], nd = d + (ne && ne.has(ei) ? e[2] * 30 + 20000 : e[2]);
       if (nd < dist[v]) { dist[v] = nd; prev[v] = ei; push([nd, v]); }
     }
   }
   return { dist, prev };
 }
-function timDuong(a, b, ne) {
-  const { dist, prev } = dijkstra(a, b, ne);
+function timDuong(a, b, ne, chan) {
+  const { dist, prev } = dijkstra(a, b, ne, chan);
   if (!isFinite(dist[b])) return null;
   const canh = []; let u = b, dai = 0;
   while (u !== a) { const ei = prev[u]; const e = G.e[ei]; const tu = e[0] === u ? e[1] : e[0]; canh.push([ei, tu, u]); dai += e[2]; u = tu; }
@@ -439,13 +446,14 @@ function kcDoan(c, p, q) {
   const t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0;
   return Math.hypot(ax + t * dx, ay + t * dy);
 }
-function canhGanChot(c) {
-  const s = new Set(), dl = BAN_KINH_CHOT / 110540, dn = BAN_KINH_CHOT / (111320 * Math.cos(c.lat * Math.PI / 180));
+function canhGanChot(c) { return canhGan(c, BAN_KINH_CHOT); }
+function canhGan(c, r) {
+  const s = new Set(), dl = r / 110540, dn = r / (111320 * Math.cos(c.lat * Math.PI / 180));
   for (let ei = 0; ei < G.e.length; ei++) {
     if (G.t[G.e[ei][3]] === LOI) continue;
     const { pts, hop } = hinhCanh(ei);
     if (c.lat < hop[0] - dl || c.lat > hop[1] + dl || c.lng < hop[2] - dn || c.lng > hop[3] + dn) continue;
-    for (let i = 1; i < pts.length; i++) if (kcDoan(c, pts[i - 1], pts[i]) < BAN_KINH_CHOT) { s.add(ei); break; }
+    for (let i = 1; i < pts.length; i++) if (kcDoan(c, pts[i - 1], pts[i]) < r) { s.add(ei); break; }
   }
   return s;
 }
@@ -482,6 +490,52 @@ $('#chip-chot').onclick = () => {
     : chot.length ? `Đã báo ${chot.length} chốt. Giờ chấm điểm đi, điểm đến như thường.` : CHAO);
 };
 
+// triều cường: 6 cống ngăn triều lớn của TP.HCM (dự án chống ngập do triều). Vị trí lấy từ OpenStreetMap.
+// Bật lên thì cống đóng: khúc kênh đi qua cống bị chặn hẳn, tuyến đi vòng hoặc chờ triều xuống.
+// Cầu Kinh, Bà Bướm là cống nhỏ, OSM chưa có vị trí nên chưa đưa vào.
+const CONG = [
+  ['Bến Nghé', [[10.76779, 106.70340]]], ['Tân Thuận', [[10.75654, 106.72119]]], ['Phú Xuân', [[10.70337, 106.74070]]],
+  ['Mương Chuối', [[10.66800, 106.72891]]], ['Cây Khô', [[10.67343, 106.67979], [10.67268, 106.68098]]], ['Phú Định', [[10.71096, 106.62173]]],
+];
+const BAN_KINH_CONG = 60;
+let trieuCuong = false, congCanh = [], canhCong = new Set();
+const lopCong = L.layerGroup();
+const chanCong = () => trieuCuong ? canhCong : null;
+const tenCong = ds => ds.map(j => CONG[j][0]).join(', ');
+const congTren = kk => CONG.map((_, j) => j).filter(j => kk.canh.some(([ei]) => congCanh[j].has(ei)));
+function tinhCanhCong() {
+  congCanh = CONG.map(([, ds]) => new Set(ds.flatMap(([la, lo]) => [...canhGan(L.latLng(la, lo), BAN_KINH_CONG)])));
+  canhCong = new Set(congCanh.flatMap(x => [...x]));
+}
+function veCong() {
+  lopCong.clearLayers();
+  CONG.forEach(([ten, ds]) => {
+    const la = ds.reduce((s, p) => s + p[0], 0) / ds.length, lo = ds.reduce((s, p) => s + p[1], 0) / ds.length;
+    L.marker([la, lo], { zIndexOffset: 1200, icon: L.divIcon({ className: '', iconSize: null, iconAnchor: [0, 0],
+      html: `<div class="cong ${trieuCuong ? 'dong' : ''}">Cống ${esc(ten)}${trieuCuong ? ' · đóng' : ''}</div>` }) })
+      .on('click', () => noi(trieuCuong ? `Cống ngăn triều ${ten}: đang đóng. Hai bên cống nước chênh cả 2 m, cá nhảy không nổi.`
+        : `Cống ngăn triều ${ten}: đang tính là mở. Triều cường thì cống đóng, bấm 🚧 Triều cường để coi đường vòng.`))
+      .addTo(lopCong);
+  });
+  const hien = trieuCuong || map.getZoom() >= 11;
+  hien ? lopCong.addTo(map) : lopCong.remove();
+}
+map.on('zoomend', () => { if (!trieuCuong) veCong(); });
+function datTrieu(bat, imLang) {
+  trieuCuong = bat;
+  $('#chip-trieu').classList.toggle('bat', bat);
+  $('#chip-trieu').textContent = bat ? '🚧 Triều cường: cống đóng' : '🚧 Triều cường';
+  veCong();
+  if (imLang) return;
+  if (dangQue) return veQue();
+  if (diemA && diemB) return chiDuong();
+  ghiLink();
+  if (bat) map.fitBounds(L.latLngBounds(CONG.flatMap(c => c[1])), Object.assign(lePad(), { maxZoom: 12 }));
+  noi(bat ? `Triều cường lên. ${CONG.length} cống ngăn triều đóng: ${tenCong(CONG.map((_, j) => j))}. Đường nào qua cống thì ta tìm đường vòng.`
+    : 'Triều xuống, cống mở. Cá đi như thường.');
+}
+$('#chip-trieu').onclick = () => { if (G) datTrieu(!trieuCuong); };
+
 // về quê ăn Tết: một lần Dijkstra từ điểm đi tới mọi thành phố, tính ngày phải xuất phát để kịp mùng 1
 const MUNG_1 = new Date(2027, 1, 6);
 function veQue() {
@@ -493,7 +547,7 @@ function veQue() {
   if (diemB) datLai(); else xoaTuyen();
   diemA = goc; tenA = tenGoc; $('#o-tu').value = tenGoc; veGhim();
   dangQue = true;
-  const { dist } = dijkstra(a.i, -1, chot.length ? canhChot : null);
+  const { dist } = dijkstra(a.i, -1, chot.length ? canhChot : null, chanCong());
   const ngay = Math.ceil((MUNG_1 - new Date()) / 864e5);
   const tenChe = CHE_DO.find(c => c[2] === toc)[1].toLowerCase();
   const hang = THANH_PHO.filter(d => d[0] !== tenGoc).map(([t, la, lo]) => {
@@ -505,7 +559,7 @@ function veQue() {
   $('#ket-qua').innerHTML = `
     <div class="tom-tat">
       <div class="tg">Về quê ăn Tết <span class="km">bằng đường sông</span></div>
-      <div class="phu">Từ ${esc(tenGoc)} · mùng 1 Tết là 6/2/2027${ngay > 0 ? `, còn ${ngay} ngày` : ''} · đang tính theo ${esc(tenChe)}</div>
+      <div class="phu">Từ ${esc(tenGoc)} · mùng 1 Tết là 6/2/2027${ngay > 0 ? `, còn ${ngay} ngày` : ''} · đang tính theo ${esc(tenChe)}${trieuCuong ? ' · cống ngăn triều đóng' : ''}</div>
     </div>
     <table class="que">${hang.map((h, i) => { const d = ngayDi(h), tre = d < new Date();
       return `<tr data-i="${i}"><td>${esc(h.t)}<small>${km(h.m)}</small></td><td>${gio(h.m / toc)}</td><td class="${tre ? 'tre' : ''}">${tre ? 'Trễ rồi.<small>Ăn Tết năm sau</small>' : 'Đi trước ' + fmt(d) + '<small>để kịp mùng 1</small>'}</td></tr>`; }).join('')}</table>`;
@@ -583,9 +637,17 @@ function chiDuong() {
     noi(isFinite(xa) ? `Điểm này cách sông ${km(xa)}. Đoạn đó caMap không phục vụ. Bạn tự lội.` : 'Chỗ này không có sông. Ta không tới được, ta là vua dưới nước.');
     return;
   }
-  const k0 = timDuong(a.i, b.i);
-  if (!k0) { noi('Không có đường sông nào nối hai điểm này. Ta đề nghị chờ mùa nước nổi.'); return; }
-  const k = chot.length ? timDuong(a.i, b.i, canhChot) : k0;
+  const kMo = timDuong(a.i, b.i);
+  if (!kMo) { noi('Không có đường sông nào nối hai điểm này. Ta đề nghị chờ mùa nước nổi.'); return; }
+  const congMo = congTren(kMo);
+  const k0 = trieuCuong && congMo.length ? timDuong(a.i, b.i, null, canhCong) : kMo;
+  if (!k0) {
+    ghiLink();
+    map.fitBounds(L.latLngBounds([diemA, diemB, ...congMo.flatMap(j => CONG[j][1])]), lePad());
+    noi(`Triều cường, cống ${tenCong(congMo)} đang đóng. Không có đường vòng. Chờ triều xuống rồi đi, cá cũng phải chờ.`);
+    return;
+  }
+  const k = chot.length ? timDuong(a.i, b.i, canhChot, chanCong()) : k0;
   const quaChot = kk => chot.filter((c, j) => kk.canh.some(([ei]) => chotCanh[j].has(ei))).length;
   const chotThang = chot.length ? quaChot(k0) : 0, chotCon = chot.length ? quaChot(k) : 0;
   const pts = [], buoc = [];
@@ -602,7 +664,8 @@ function chiDuong() {
   }
   const gop = [];
   for (const s of buoc) { if (s.m < 300 && gop.length) gop[gop.length - 1].m += s.m; else gop.push({ ...s }); }
-  kq = { dai: k.dai, pts, gop, chotThang, chotCon, vong: k.dai - k0.dai };
+  const congVong = trieuCuong ? congMo : [], congQua = congTren(k);
+  kq = { dai: k.dai, pts, gop, chotThang, chotCon, vong: k.dai - k0.dai, congVong, congQua };
 
   lopTuyen = L.layerGroup([
     L.polyline(pts, { color: '#0b57d0', weight: 9, opacity: 1, lineJoin: 'round', lineCap: 'round', interactive: false }),
@@ -618,6 +681,8 @@ function chiDuong() {
   const loi = chotThang ? (chotCon === 0 ? `Né được ${chotThang} chốt cần thủ, đi vòng thêm ${km(Math.max(0, k.dai - k0.dai))}. Không ai thấy cá.`
       : chotCon < chotThang ? `Né được ${chotThang - chotCon} chốt. Còn ${chotCon} chốt không có đường vòng, bơi lẹ qua.`
       : `Đường này phải đi ngang ${chotCon} chốt, không có đường vòng. Bơi lẹ, đừng ngó mồi.`)
+    : congVong.length ? `Triều cường, cống ${tenCong(congVong)} đóng. Ta đi vòng thêm ${km(Math.max(0, k0.dai - kMo.dai))}. Hai bên cống nước chênh cả 2 m, cá nhảy không nổi.`
+    : congQua.length ? `Đường này qua cống ngăn triều ${tenCong(congQua)}. Ta đang tính cống mở. Triều cường thì cống đóng: bấm 🚧 Triều cường để coi đường vòng.`
     : k.dai > 100000 ? `Đường xa ${km(k.dai)}. Cá bơi mất ${gio(k.dai / 2000)}. Ta khuyên đi ghe.`
     : k.canh.length > 40 ? 'Đường này nhiều kênh nhỏ. Hỏi thăm bà con hai bên bờ cho chắc.'
     : 'Đường đây. Không kẹt xe, không đèn đỏ. Cẩn thận lục bình.';
@@ -647,7 +712,7 @@ function veKetQua() {
   $('#ket-qua').innerHTML = `
     <div class="tom-tat">
       <div class="tg"><span id="tg-lon"></span> <span class="km">(${km(dai)})</span></div>
-      <div class="phu">${kq.chotThang ? (kq.chotCon ? `Đi ngang ${kq.chotCon} chốt cần thủ` : `Né ${kq.chotThang} chốt cần thủ`) : 'Tuyến nhanh nhất'} · ${gop.length - 1} lần quẹo · 0 đèn đỏ · 0 biển báo</div>
+      <div class="phu">${kq.chotThang ? (kq.chotCon ? `Đi ngang ${kq.chotCon} chốt cần thủ` : `Né ${kq.chotThang} chốt cần thủ`) : kq.congVong.length ? `Vòng qua ${kq.congVong.length} cống đang đóng` : kq.congQua.length ? `Qua cống ${esc(tenCong(kq.congQua))}` : 'Tuyến nhanh nhất'} · ${gop.length - 1} lần quẹo · 0 đèn đỏ · 0 biển báo</div>
       <div class="hang-nut">
         <button class="nut chinh" id="bat-dau" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 19-7-4-7 4z"/></svg><span>Bắt đầu</span></button>
         <button class="nut" id="chia-se" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Chia sẻ</button>
@@ -801,6 +866,7 @@ function ghiLink() {
   const h = [];
   if (diemA && diemB && kq) h.push('tu=' + toaDo(diemA), 'den=' + toaDo(diemB));
   if (nuocNoi) h.push('nuoc=noi');
+  if (trieuCuong) h.push('trieu=cuong');
   if (chot.length) h.push('chot=' + chot.map(toaDo).join('_'));
   history.replaceState(null, '', h.length ? '#' + h.join('&') : location.pathname + location.search);
 }
@@ -809,6 +875,7 @@ function docLink() {
   const doc = k => { const v = (q.get(k) || '').split(',').map(Number); return v.length === 2 && v.every(isFinite) ? L.latLng(v[0], v[1]) : null; };
   const a = doc('tu'), b = doc('den');
   if (q.get('nuoc') === 'noi') datNuocNoi(true);
+  if (q.get('trieu') === 'cuong') datTrieu(true, true);
   for (const v of (q.get('chot') || '').split('_')) { const c = v.split(',').map(Number); if (c.length === 2 && c.every(isFinite)) themChot(L.latLng(c[0], c[1]), true); }
   if (chot.length) tinhCanhChot();
   if (a && b) { datDiem('A', a, tenGan(a)); datDiem('B', b, tenGan(b)); }
@@ -832,6 +899,7 @@ fetch('river.json').then(r => r.json()).then(data => {
   const tongKm = G.e.reduce((s, e) => s + (G.t[e[3]] === LOI ? 0 : e[2]), 0) / 1000;
   $('#chi-so').innerHTML = `<span><b>${Math.round(tongKm).toLocaleString('vi-VN')} km</b> sông kênh</span><span><b>0</b> biển báo</span><span><b>0</b> đèn đỏ</span><span><b>1</b> Thủy Vương</span>`;
   $('#dang-tai').remove();
+  tinhCanhCong(); veCong();
   docLink();
 });
 </script>
