@@ -1,149 +1,17 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>caMap · Bản đồ chỉ đi đường sông</title>
-<meta name="description" content="caMap: bản đồ chỉ đường bằng đường sông. Không kẹt xe, không đèn đỏ, không biển báo. Đã import 0 biển báo.">
-<meta property="og:title" content="caMap: bản đồ chỉ đi đường sông">
-<meta property="og:description" content="Không kẹt xe, không đèn đỏ, không biển báo. Thủy Vương chỉ đường.">
+<title>caMap 3D · Bản đồ chỉ đi đường sông</title>
+<meta name="description" content="caMap 3D: bản đồ HD đường sông với nhà 3D, công trình biểu tượng 3D, cống ngăn triều 3D và cá bơi chỉ đường. Không kẹt xe, không đèn đỏ.">
+<meta property="og:title" content="caMap 3D: bản đồ chỉ đi đường sông">
+<meta property="og:description" content="Bản đồ 3D đường sông Miền Tây & TP.HCM. Không kẹt xe, không đèn đỏ. Thủy Vương chỉ đường.">
 <meta property="og:image" content="https://camap.taolaolab.com/og.png">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0ea5e9">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<style>
-  :root {
-    --xanh: #1a73e8; --xanh-dam: #0b57d0; --xanh-nhat: #d3e3fd;
-    --chu: #1f1f1f; --phu: #5f6368; --vien: #e6e8eb; --xam: #f1f3f4;
-    --la: #188038; --cam: #ff6b35;
-    --bong: 0 1px 2px rgba(60,64,67,.28), 0 2px 8px 2px rgba(60,64,67,.14);
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif; color: var(--chu); -webkit-font-smoothing: antialiased; }
-  button { font: inherit; color: inherit; }
-  a { color: var(--xanh); text-decoration: none; }
-  #ban-do { position: absolute; inset: 0; }
-  .leaflet-container { font: inherit; background: #e9eef1; }
-  .leaflet-control-attribution { font-size: 10.5px; background: rgba(255,255,255,.85) !important; border-radius: 6px 0 0 0; }
-  .leaflet-control-scale-line { border-color: #5f6368; color: #3c4043; background: rgba(255,255,255,.75); font-size: 10.5px; }
-
-  /* bảng bên trái */
-  .panel { position: absolute; z-index: 1000; left: 16px; top: 16px; width: 400px; max-height: calc(100% - 32px); display: flex; flex-direction: column; background: #fff; border-radius: 18px; box-shadow: var(--bong); }
-  .tay-nam { display: none; }
-  .dau { display: flex; align-items: center; gap: 10px; padding: 14px 16px 4px; }
-  .app-ic { flex: 0 0 36px; height: 36px; border-radius: 10px; background: linear-gradient(160deg, #57a8ff, #0b57d0); display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
-  .ten-app { font: 750 20px/1.1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.02em; }
-  .ten-app span { color: var(--xanh); }
-  .khau { font-size: 12.5px; color: var(--phu); }
-  .chi-so { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 6px 16px 10px; }
-  .chi-so span { font-size: 11.5px; color: var(--phu); background: var(--xam); border-radius: 99px; padding: 2px 9px; }
-  .chi-so b { color: var(--chu); font-weight: 600; }
-
-  .tim { display: flex; gap: 8px; align-items: center; padding: 2px 12px 10px 14px; }
-  .cot { flex: 0 0 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .cot .tron { width: 13px; height: 13px; border: 3px solid #3c4043; border-radius: 50%; }
-  .cot .cham3 { width: 3px; height: 18px; background: radial-gradient(circle, #9aa0a6 1.2px, transparent 1.6px) 0 0 / 3px 6px; }
-  .o-nhap { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .o-nhap input { width: 100%; border: 1px solid transparent; background: var(--xam); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; color: var(--chu); }
-  .o-nhap input::placeholder { color: #80868b; }
-  .o-nhap input:focus { background: #fff; border-color: var(--xanh); box-shadow: 0 0 0 3px rgba(26,115,232,.15); }
-  .doi { flex: 0 0 36px; height: 36px; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; color: var(--phu); }
-  .doi:hover, .nut-may:hover, .zoom button:hover { background: var(--xam); }
-
-  .che-do { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--vien); }
-  .che-do button { flex: 1; border: 0; background: none; padding: 7px 2px 9px; border-radius: 10px 10px 0 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; position: relative; color: var(--phu); }
-  .che-do button:hover { background: var(--xam); }
-  .che-do .i { font-size: 19px; line-height: 1.2; }
-  .che-do .t { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-  .che-do button.chon { color: var(--xanh-dam); }
-  .che-do button.chon::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--xanh); }
-  .che-do button.khong { opacity: .55; }
-
-  .cuon { overflow-y: auto; min-height: 0; flex: 1; overscroll-behavior: contain; }
-  .vua { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; }
-  .av { flex: 0 0 42px; height: 42px; border-radius: 50%; background: #e3f0fb; overflow: hidden; }
-  .loi { background: var(--xam); border-radius: 4px 14px 14px 14px; padding: 7px 12px 8px; font-size: 13.5px; }
-  .loi b { display: block; font-size: 11.5px; color: var(--phu); font-weight: 600; }
-
-  .tom-tat { padding: 2px 16px 14px; border-bottom: 1px solid var(--vien); }
-  .tg { font-size: 22px; font-weight: 700; color: var(--la); letter-spacing: -.01em; }
-  .tg.khong { color: #b3261e; }
-  .tg .km { font-size: 16px; font-weight: 500; color: var(--phu); }
-  .tom-tat .phu { color: var(--phu); font-size: 13px; margin-top: 1px; }
-  .hang-nut { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .nut { border-radius: 99px; padding: 8px 16px; font-weight: 600; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dadce0; background: #fff; color: var(--xanh-dam); }
-  .nut:hover { background: #f6f9fe; }
-  .nut.chinh { background: var(--xanh); border-color: var(--xanh); color: #fff; }
-  .nut.chinh:hover { background: var(--xanh-dam); }
-  .tieu-de { padding: 14px 16px 2px; font-size: 13px; font-weight: 600; color: var(--phu); }
-  ol.buoc { list-style: none; margin: 0; padding: 0 0 6px; }
-  ol.buoc li { display: flex; gap: 14px; padding: 10px 16px 0; }
-  .buoc .ic { flex: 0 0 24px; color: #3c4043; padding-top: 1px; }
-  .buoc .ic.do { color: #d93025; }
-  .buoc .ic.nuoc { color: var(--xanh); }
-  .buoc .nd { flex: 1; padding-bottom: 10px; border-bottom: 1px solid var(--vien); min-width: 0; }
-  .buoc li:last-child .nd { border-bottom: 0; }
-  .buoc .kc { font-size: 12.5px; color: var(--phu); margin-top: 1px; }
-  .lb { display: inline-block; margin-top: 5px; font-size: 12px; color: #7a4f01; background: #fef7e0; border-radius: 6px; padding: 2px 8px; }
-
-  .gioi-thieu { padding: 12px 16px 14px; font-size: 12.5px; color: var(--phu); border-top: 1px solid var(--vien); }
-  .gioi-thieu p { margin: 0 0 8px; }
-  .gioi-thieu p:last-child { margin: 0; }
-
-  /* chip trên bản đồ */
-  .chips { position: absolute; z-index: 900; left: 432px; top: 16px; right: 80px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip { flex: 0 0 auto; border: 0; background: #fff; border-radius: 99px; padding: 7px 14px; font-size: 13.5px; font-weight: 500; box-shadow: var(--bong); cursor: pointer; white-space: nowrap; }
-  .chip:hover { background: #f8f9fa; }
-  .chip.bat { background: var(--xanh-nhat); color: #041e49; }
-
-  /* nút góc phải */
-  .dieu-khien { position: absolute; z-index: 900; right: 16px; bottom: 60px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
-  .nut-may { width: 40px; height: 40px; border: 0; border-radius: 10px; background: #fff; box-shadow: var(--bong); display: grid; place-items: center; cursor: pointer; color: #3c4043; }
-  .zoom { display: flex; flex-direction: column; background: #fff; border-radius: 10px; box-shadow: var(--bong); overflow: hidden; }
-  .zoom button { width: 40px; height: 40px; border: 0; background: #fff; font-size: 22px; line-height: 1; cursor: pointer; color: #3c4043; }
-  .zoom button + button { border-top: 1px solid var(--vien); }
-
-  .dang-tai { position: absolute; z-index: 1100; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 14px; box-shadow: var(--bong); padding: 14px 18px; display: flex; gap: 12px; align-items: center; font-weight: 600; white-space: nowrap; }
-  .xoay { width: 20px; height: 20px; border: 3px solid var(--xanh-nhat); border-top-color: var(--xanh); border-radius: 50%; animation: xoay .8s linear infinite; }
-  @keyframes xoay { to { transform: rotate(360deg); } }
-
-  .tim { position: relative; }
-  .goi-y { position: absolute; z-index: 5; left: 44px; right: 56px; background: #fff; border-radius: 12px; box-shadow: var(--bong); padding: 4px 0; max-height: 300px; overflow-y: auto; }
-  .gy { display: flex; gap: 10px; align-items: flex-start; width: 100%; border: 0; background: none; text-align: left; padding: 8px 12px; cursor: pointer; }
-  .gy:hover, .gy.chon { background: var(--xam); }
-  .gy-ic { flex: 0 0 18px; font-size: 15px; line-height: 1.3; }
-  .gy b { display: block; font-weight: 600; font-size: 13.5px; }
-  .gy small { display: block; color: var(--phu); font-size: 12px; }
-  .gy-cuoi { padding: 6px 12px 4px; font-size: 11px; color: #80868b; }
-  .chot { font-size: 20px; line-height: 30px; width: 30px; height: 30px; text-align: center; background: #fff; border: 2px solid #d93025; border-radius: 50%; box-shadow: var(--bong); cursor: pointer; }
-  .cong { position: relative; transform: translate(-7px, -50%); display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 2px solid #1e8e3e; color: #137333; border-radius: 8px; padding: 2px 7px; font-size: 11.5px; font-weight: 700; white-space: nowrap; box-shadow: var(--bong); cursor: pointer; }
-  .cong::before { content: ''; flex: 0 0 8px; height: 8px; margin-left: -3px; border-radius: 50%; background: currentColor; }
-  .cong.dong { border-color: #d93025; color: #b3261e; }
-  .lb.cong-b { color: #b3261e; }
-  .que { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .que td { padding: 9px 4px; border-bottom: 1px solid var(--vien); vertical-align: top; }
-  .que tr { cursor: pointer; }
-  .que tr:hover td { background: #f6f9fe; }
-  .que td:first-child { padding-left: 16px; font-weight: 600; }
-  .que td:last-child { padding-right: 16px; text-align: right; }
-  .que small { display: block; color: var(--phu); font-weight: 400; font-size: 12px; }
-  .tre { color: #b3261e; }
-  .cho { display: inline-flex; align-items: center; gap: 4px; background: #fff; border-radius: 99px; padding: 3px 10px 3px 6px; box-shadow: var(--bong); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-  .ca svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
-
-  @media (max-width: 760px) {
-    .panel { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 56vh; border-radius: 20px 20px 0 0; box-shadow: 0 -2px 14px rgba(0,0,0,.16); }
-    .tay-nam { display: block; width: 36px; height: 5px; border-radius: 3px; background: #dadce0; margin: 8px auto 0; flex: 0 0 auto; }
-    .dau { padding-top: 8px; }
-    .chi-so { display: none; }
-    .chips { left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); }
-    .dieu-khien { top: 64px; bottom: auto; right: 12px; }
-    .leaflet-bottom.leaflet-right { bottom: 56vh; }
-    .dang-tai { top: 24%; }
-  }
-</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -166,9 +34,34 @@
 </svg>
 
 <div id="ban-do"></div>
-<div class="dang-tai" id="dang-tai"><div class="xoay"></div>Thủy Vương đang trải sông ra…</div>
+<div class="dang-tai" id="dang-tai"><div class="xoay"></div>Thủy Vương đang dựng sông 3D…</div>
 
+<!-- GOFA-style Live Navigation HUD -->
+<div class="nav-hud" id="nav-hud" hidden>
+  <div class="nav-banner">
+    <div class="nav-turn-ic" id="nav-turn-ic"></div>
+    <div class="nav-turn-info">
+      <div class="nav-dist" id="nav-dist">--</div>
+      <div class="nav-street" id="nav-street">Đang dẫn đường…</div>
+      <div class="nav-meta" id="nav-meta">0 đèn đỏ · 0 kẹt xe</div>
+    </div>
+  </div>
+  <div class="nav-gauges">
+    <div class="gauge" title="Tốc độ di chuyển">
+      <b id="nav-speed">2</b>
+      <small>km/h</small>
+    </div>
+    <div class="gauge warn" id="nav-hazard" hidden title="Cảnh báo phía trước">
+      <b>🚧</b>
+      <small>--m</small>
+    </div>
+  </div>
+  <button class="nav-stop" id="nav-stop" type="button">Dừng</button>
+</div>
+
+<!-- Top Floating Filter Chips -->
 <div class="chips">
+  <button class="chip" id="chip-lm" type="button">🏛️ Công trình 3D</button>
   <button class="chip" id="chip-cho" type="button">🛶 Chợ nổi</button>
   <button class="chip" id="chip-tet" type="button">🧧 Về quê ăn Tết</button>
   <button class="chip" id="chip-chot" type="button">🎣 Báo chốt</button>
@@ -179,7 +72,16 @@
   <button class="chip" id="chip-ket" type="button">🚦 Kẹt xe</button>
 </div>
 
+<!-- Right Floating 3D Control Dock -->
 <div class="dieu-khien">
+  <button class="nut-may bat" id="nut-3d" type="button" title="Chuyển chế độ 3D / 2D">3D</button>
+  <button class="nut-may" id="nut-theme" type="button" title="Chế độ ban đêm">🌙</button>
+  <button class="nut-may" id="nut-la-ban" type="button" title="Xoay về hướng Bắc" aria-label="La bàn">
+    <svg id="compass-svg" width="20" height="20" viewBox="0 0 24 24">
+      <polygon points="12,2 16,12 12,10 8,12" fill="#ef4444"/>
+      <polygon points="12,22 16,12 12,14 8,12" fill="currentColor" opacity="0.45"/>
+    </svg>
+  </button>
   <button class="nut-may" id="dinh-vi" type="button" title="Vị trí của tôi" aria-label="Vị trí của tôi">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1.5V5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg>
   </button>
@@ -189,719 +91,63 @@
   </div>
 </div>
 
+<!-- Left Glassmorphism Panel -->
 <div class="panel" id="panel">
-  <div class="tay-nam"></div>
+  <button class="tay-nam-btn" id="tay-nam-btn" type="button" aria-label="Thu gọn / mở rộng bảng"><span class="tay-nam"></span></button>
   <div class="dau">
-    <div class="app-ic"><svg width="28" height="18" viewBox="0 0 48 30" aria-hidden="true"><path d="M1.5 3 C5 7 8 11 10.5 14.5 L10.5 16 C8 19 5 22.5 2.5 26 C4 22 5.5 18.5 6 15.5 C5 11 3.5 7 1.5 3 Z M19 9 C22 5.5 23.5 2.5 24.5 0.8 C25.5 3.5 27 6 29.5 7.2 Z M22 18.5 L17.5 25 L28 19.5 Z M9 15 C15 7.5 29 5.5 39 7.6 C42.5 8.3 45.5 9.2 47.5 10.2 L32.5 15.2 L43.5 22.8 C36 25 21 23 9 15 Z" fill="#fff"/><path d="M47.5 10.2 L32.5 15.2 L43.5 22.8 Z" fill="#0a2f66"/><path d="M46.75 10.45L43.99 11.37L46.26 13.57ZM43.75 11.45L40.99 12.37L43.26 14.57ZM40.75 12.45L37.99 13.37L40.26 15.57ZM37.75 13.45L34.99 14.37L37.26 16.57ZM42.95 22.42L40.25 20.56L43.19 19.18ZM40.02 20.39L37.32 18.53L40.26 17.16ZM37.08 18.37L34.38 16.50L37.33 15.13Z" fill="#fff"/><circle cx="35.5" cy="9.6" r="1.5" fill="#0a2f66"/></svg></div>
-    <div><div class="ten-app">ca<span>Map</span></div><div class="khau">Chỉ đi đường sông. Không kẹt xe, không đèn đỏ.</div></div>
+    <div class="app-ic">
+      <svg width="28" height="18" viewBox="0 0 48 30" aria-hidden="true">
+        <path d="M1.5 3 C5 7 8 11 10.5 14.5 L10.5 16 C8 19 5 22.5 2.5 26 C4 22 5.5 18.5 6 15.5 C5 11 3.5 7 1.5 3 Z M19 9 C22 5.5 23.5 2.5 24.5 0.8 C25.5 3.5 27 6 29.5 7.2 Z M22 18.5 L17.5 25 L28 19.5 Z M9 15 C15 7.5 29 5.5 39 7.6 C42.5 8.3 45.5 9.2 47.5 10.2 L32.5 15.2 L43.5 22.8 C36 25 21 23 9 15 Z" fill="#fff"/>
+        <path d="M47.5 10.2 L32.5 15.2 L43.5 22.8 Z" fill="#0a2f66"/>
+        <circle cx="35.5" cy="9.6" r="1.5" fill="#0a2f66"/>
+      </svg>
+    </div>
+    <div>
+      <div class="ten-hang">
+        <div class="ten-app">ca<span>Map</span></div>
+        <span class="badge-3d">3D HD</span>
+      </div>
+      <div class="khau">Chỉ đi đường sông. Không kẹt xe, không đèn đỏ.</div>
+    </div>
   </div>
+
   <div class="chi-so" id="chi-so"></div>
+
   <div class="tim">
     <div class="cot" aria-hidden="true">
-      <div class="tron"></div><div class="cham3"></div>
-      <svg width="16" height="20" viewBox="0 0 28 38"><path d="M14 37s12-12.6 12-22A12 12 0 0 0 2 15c0 9.4 12 22 12 22z" fill="#ea4335"/><circle cx="14" cy="15" r="4.5" fill="#fff"/></svg>
+      <div class="tron"></div>
+      <div class="cham3"></div>
+      <svg width="16" height="20" viewBox="0 0 28 38"><path d="M14 37s12-12.6 12-22A12 12 0 0 0 2 15c0 9.4 12 22 12 22z" fill="#ef4444"/><circle cx="14" cy="15" r="4.5" fill="#fff"/></svg>
     </div>
     <div class="o-nhap">
       <input id="o-tu" placeholder="Gõ tên xã, phường, chợ… hoặc chấm bản đồ" autocomplete="off" aria-label="Điểm đi">
       <input id="o-den" placeholder="Gõ điểm đến" autocomplete="off" aria-label="Điểm đến">
     </div>
     <button class="doi" id="doi" type="button" title="Đổi chiều" aria-label="Đổi chiều">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/></svg>
     </button>
     <div class="goi-y" id="goi-y" hidden></div>
   </div>
+
   <div class="che-do" id="che-do"></div>
+
   <div class="cuon">
     <div class="vua">
       <div class="av"><svg width="42" height="42" viewBox="22 18 56 56" role="img" aria-label="Thủy Vương"><use href="#tv"/></svg></div>
-      <div class="loi"><b>Thủy Vương · trợ lý chỉ đường</b><span id="loi-vua">Chọn điểm đi, rồi điểm đến. Ta chỉ đường. Đường sông thôi nha, đường bộ ta không rành.</span></div>
+      <div class="loi"><b>Thủy Vương · trợ lý chỉ đường 3D</b><span id="loi-vua">Chọn điểm đi, rồi điểm đến. Ta chỉ đường 3D. Đường sông thôi nha, đường bộ ta không rành.</span></div>
     </div>
     <div id="ket-qua"></div>
     <div class="gioi-thieu">
-      <p>caMap là bản đồ chỉ đường dành cho cá, ghe và người không muốn kẹt xe. Hiện phục vụ miền Tây và TP.HCM: chỉ đi theo sông và kênh có trên OpenStreetMap. Điểm nào cách sông quá 3 km thì caMap không chịu trách nhiệm, bạn tự lội. Mùa nước nổi thì 10 km.</p>
-      <p>Mới: gõ địa chỉ thật để tìm (dữ liệu <a href="https://photon.komoot.io">Photon</a>), Báo chốt cần thủ để cá đi vòng, Về quê ăn Tết tính sẵn ngày phải xuất phát. Triều cường: 6 cống ngăn triều TP.HCM đóng lại, cá phải đi vòng hoặc chờ triều xuống.</p>
-      <p>Tính năng đang phát triển: đếm giây đèn đỏ (đếm được tới 3), cảnh báo nước ròng, né lục bình.</p>
-      <p>Dữ liệu sông, kênh © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Bản đồ nền <a href="https://openfreemap.org">OpenFreeMap</a>. Vẽ bằng <a href="https://leafletjs.com">Leaflet</a>. Không dùng để đi lại thật.</p>
+      <p><b>caMap 3D</b> là bản đồ chỉ đường thủy dành cho cá, ghe và người không muốn kẹt xe tại Miền Tây & TP.HCM. Dùng MapLibre GL 3D thuần + Three.js với khối nhà 3D, 6 công trình biểu tượng 3D, 6 cống ngăn triều 3D đóng/mở theo triều cường, chế độ Ban đêm và dẫn đường bám đuôi 3D.</p>
+      <p>Dữ liệu sông, kênh © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Bản đồ nền <a href="https://openfreemap.org">OpenFreeMap</a>. Tìm địa chỉ <a href="https://photon.komoot.io">Photon</a>. Không dùng để đi lại thật.</p>
       <p>Trân trọng,<br>Harry Truong · Founder, caMap · <a href="https://taolaolab.com">Taolao Lab</a></p>
     </div>
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
-<script>
-const LOI = 'đoạn cá tự lội';
-const Q = 1e5;
-const CHAO = 'Chọn điểm đi, rồi điểm đến. Ta chỉ đường. Đường sông thôi nha, đường bộ ta không rành.';
-const THANH_PHO = [
-  ['TP.HCM', 10.776, 106.700], ['Cần Thơ', 10.034, 105.788], ['Mỹ Tho', 10.360, 106.365], ['Long Xuyên', 10.386, 105.435],
-  ['Châu Đốc', 10.705, 105.117], ['Cà Mau', 9.177, 105.150], ['Rạch Giá', 10.012, 105.081], ['Vĩnh Long', 10.254, 105.972],
-  ['Bến Tre', 10.243, 106.376], ['Trà Vinh', 9.935, 106.345], ['Sóc Trăng', 9.603, 105.980], ['Bạc Liêu', 9.285, 105.724],
-  ['Sa Đéc', 10.292, 105.758], ['Tân An', 10.535, 106.413], ['Vị Thanh', 9.784, 105.470], ['Hà Tiên', 10.384, 104.488],
-  ['Cao Lãnh', 10.460, 105.633], ['Hồng Ngự', 10.807, 105.342],
-];
-const CHO_NOI = [
-  ['Chợ nổi Cái Răng', 10.0045, 105.7480], ['Chợ nổi Phong Điền', 9.9985, 105.6670], ['Chợ nổi Cái Bè', 10.3360, 106.0310],
-  ['Chợ nổi Ngã Bảy', 9.8150, 105.8200], ['Chợ nổi Ngã Năm', 9.5640, 105.5950], ['Chợ nổi Long Xuyên', 10.3800, 105.4450],
-];
-const DIA_DANH = [...THANH_PHO, ...CHO_NOI];
-const CHE_DO = [['🐟', 'Cá bơi', 2000], ['🛶', 'Xuồng', 5000], ['🚤', 'Ghe máy', 15000], ['🛵', 'Xe máy', 0]];
-const IC = {
-  song: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>',
-  thang: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M6 10l6-6 6 6"/></svg>',
-  phai: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21v-8a4 4 0 0 1 4-4h9M16 5l4 4-4 4"/></svg>',
-  trai: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-8a4 4 0 0 0-4-4H4M8 5L4 9l4 4"/></svg>',
-  quay: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V9a4 4 0 0 1 8 0v5M12 11l4 4 4-4"/></svg>',
-  toi: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7-6.4-7-12a7 7 0 1 1 14 0c0 5.6-7 12-7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
-};
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const boDau = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
-const km = m => (m / 1000).toLocaleString('vi-VN', { maximumFractionDigits: m < 10000 ? 1 : 0 }) + ' km';
-function gio(h) {
-  if (h < 1) return Math.max(1, Math.round(h * 60)) + ' phút';
-  if (h < 48) { const g = Math.floor(h), p = Math.round((h - g) * 60); return p ? `${g} giờ ${p} phút` : `${g} giờ`; }
-  return Math.round(h / 24) + ' ngày';
-}
-const hep = () => matchMedia('(max-width: 760px)').matches;
-const lePad = () => hep()
-  ? { paddingTopLeft: [24, 110], paddingBottomRight: [72, $('#panel').offsetHeight + 24] }
-  : { paddingTopLeft: [440, 70], paddingBottomRight: [70, 40] };
-
-
-const map = L.map('ban-do', { preferCanvas: true, zoomControl: false });
-const nen = L.maplibreGL({
-  style: 'https://tiles.openfreemap.org/styles/liberty',
-  attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-}).addTo(map);
-
-map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-L.control.scale({ metric: true, imperial: false, position: 'bottomright' }).addTo(map);
-map.fitBounds([[8.7, 104.5], [11.0, 106.9]], lePad());
-// tên địa danh: ưu tiên tiếng Việt, rồi tên gốc
-// Hoàng Sa, Trường Sa là của Việt Nam: trong hai vùng này ẩn nhãn địa danh và đường biên lấy từ dữ liệu nền
-// (có tên Trung Quốc, Philippines, đơn vị hành chính "Tam Sa", "Nam Sa"), rồi tự vẽ nhãn tiếng Việt.
-const VUNG_QUAN_DAO = { type: 'MultiPolygon', coordinates: [
-  [[[110.9, 15.5], [113.3, 15.5], [113.3, 17.4], [110.9, 17.4], [110.9, 15.5]]],
-  [[[111.3, 6.6], [116.4, 6.6], [116.4, 12.2], [111.3, 12.2], [111.3, 6.6]]],
-] };
-const NHAN_QUAN_DAO = [
-  ['Quần đảo Hoàng Sa\n(Việt Nam)', 16.35, 112.05, 1], ['Quần đảo Trường Sa\n(Việt Nam)', 9.9, 113.6, 1],
-  ['Đảo Phú Lâm', 16.834, 112.335, 0], ['Đảo Hoàng Sa', 16.533, 111.607, 0],
-  ['Đảo Trường Sa Lớn', 8.646, 111.920, 0], ['Đảo Song Tử Tây', 11.430, 114.333, 0], ['Đảo Thị Tứ', 11.054, 114.284, 0],
-  ['Đảo Ba Bình', 10.377, 114.365, 0], ['Đảo Nam Yết', 10.180, 114.362, 0], ['Đảo Sinh Tồn', 9.885, 114.329, 0],
-];
-const glNen = nen.getMaplibreMap();
-if (glNen) glNen.on('load', function () {
-  const ngoaiVung = ['!', ['within', VUNG_QUAN_DAO]];
-  for (const l of this.getStyle().layers) {
-    if (l.type === 'symbol' && this.getLayoutProperty(l.id, 'text-field') && !/shield|ref/.test(l.id))
-      this.setLayoutProperty(l.id, 'text-field', ['match', ['get', 'name'], ['长沙市', '長沙市'], 'Trường Sa (Hồ Nam)',
-        ['coalesce', ['get', 'name:vi'], ['get', 'name'], ['get', 'name_en']]]);
-    if (['place', 'poi', 'aerodrome_label', 'boundary', 'mountain_peak'].includes(l['source-layer']))
-      this.setFilter(l.id, l.filter ? ['all', l.filter, ngoaiVung] : ngoaiVung);
-  }
-  this.addSource('quan-dao-vn', { type: 'geojson', data: { type: 'FeatureCollection', features: NHAN_QUAN_DAO.map(([ten, la, lo, lon]) => ({
-    type: 'Feature', properties: { ten, lon }, geometry: { type: 'Point', coordinates: [lo, la] } })) } });
-  const chu = { 'text-color': '#334155', 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 };
-  this.addLayer({ id: 'quan-dao-vn', type: 'symbol', source: 'quan-dao-vn', minzoom: 3, filter: ['==', ['get', 'lon'], 1],
-    layout: { 'text-field': ['get', 'ten'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 7, 15],
-      'text-letter-spacing': .04, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: chu });
-  this.addLayer({ id: 'dao-vn', type: 'symbol', source: 'quan-dao-vn', minzoom: 8, filter: ['==', ['get', 'lon'], 0],
-    layout: { 'text-field': ['get', 'ten'], 'text-font': ['Noto Sans Italic'], 'text-size': 12, 'text-offset': [0, .9], 'text-anchor': 'top',
-      'icon-image': '', 'text-allow-overlap': false }, paint: chu });
-});
-$('#zoom-vao').onclick = () => map.zoomIn();
-$('#zoom-ra').onclick = () => map.zoomOut();
-
-const CA = L.divIcon({ className: 'ca', iconSize: [58, 37], iconAnchor: [29, 18],
-  html: '<svg width="58" height="37" viewBox="-1 -1 50 32"><path d="M1.5 3 C5 7 8 11 10.5 14.5 L10.5 16 C8 19 5 22.5 2.5 26 C4 22 5.5 18.5 6 15.5 C5 11 3.5 7 1.5 3 Z M19 9 C22 5.5 23.5 2.5 24.5 0.8 C25.5 3.5 27 6 29.5 7.2 Z M22 18.5 L17.5 25 L28 19.5 Z M9 15 C15 7.5 29 5.5 39 7.6 C42.5 8.3 45.5 9.2 47.5 10.2 L32.5 15.2 L43.5 22.8 C36 25 21 23 9 15 Z" fill="#33495f" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 16 C20 19.5 30 20 35.5 17 L42.5 21.6 C35 24.2 20 22.5 12 16Z" fill="#e8f0f6"/><path d="M47.5 10.2 L32.5 15.2 L43.5 22.8 Z" fill="#7a1e1e"/><path d="M46.75 10.45L43.99 11.37L46.26 13.57ZM43.75 11.45L40.99 12.37L43.26 14.57ZM40.75 12.45L37.99 13.37L40.26 15.57ZM37.75 13.45L34.99 14.37L37.26 16.57ZM42.95 22.42L40.25 20.56L43.19 19.18ZM40.02 20.39L37.32 18.53L40.26 17.16ZM37.08 18.37L34.38 16.50L37.33 15.13Z" fill="#fff"/><circle cx="35.5" cy="9.6" r="1.6" fill="#10243a"/></svg>' });
-const PIN = L.divIcon({ className: '', iconSize: [30, 40], iconAnchor: [15, 39],
-  html: '<svg width="30" height="40" viewBox="0 0 28 38" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))"><path d="M14 37s12-12.6 12-22A12 12 0 0 0 2 15c0 9.4 12 22 12 22z" fill="#ea4335" stroke="#b3261e" stroke-width="1"/><circle cx="14" cy="15" r="4.6" fill="#8c1d18"/></svg>' });
-
-let G, adj, luoi, lopTuyen, caMarker, hoat, ghimA, ghimB, kq = null;
-let diemA = null, diemB = null, tenA = '', tenB = '', toc = 2000, theo = false, dangQue = false;
-
-function giaiHinh(flat) {
-  const pts = []; let la = 0, lo = 0;
-  for (let i = 0; i < flat.length; i += 2) { la += flat[i]; lo += flat[i + 1]; pts.push([la / Q, lo / Q]); }
-  return pts;
-}
-
-function dungLuoi() {
-  luoi = new Map();
-  G.n.forEach(([la, lo], i) => {
-    const k = Math.floor(la / 2000) + ',' + Math.floor(lo / 2000);
-    if (!luoi.has(k)) luoi.set(k, []);
-    luoi.get(k).push(i);
-  });
-}
-
-function nutGanNhat(lat, lon) {
-  const la = lat * Q, lo = lon * Q, cx = Math.floor(la / 2000), cy = Math.floor(lo / 2000);
-  let best = -1, bd = Infinity;
-  for (let r = 0; r <= 6 && best < 0; r++) {
-    for (let x = cx - r; x <= cx + r; x++) for (let y = cy - r; y <= cy + r; y++) {
-      for (const i of luoi.get(x + ',' + y) || []) {
-        const d = map.distance([lat, lon], [G.n[i][0] / Q, G.n[i][1] / Q]);
-        if (d < bd) { bd = d; best = i; }
-      }
-    }
-  }
-  return best < 0 ? null : { i: best, d: bd };
-}
-
-// ne: tập cạnh gần chốt cần thủ, đi qua thì bị tính rất xa nên tuyến sẽ vòng tránh nếu có đường khác
-// chan: tập cạnh đi qua cống đang đóng, không đi được
-function dijkstra(a, b, ne, chan) {
-  const n = G.n.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
-  const heap = [[0, a]]; dist[a] = 0;
-  const push = x => { heap.push(x); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
-  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
-  while (heap.length) {
-    const [d, u] = pop();
-    if (d > dist[u]) continue;
-    if (u === b) break;
-    for (const ei of adj[u]) {
-      if (chan && chan.has(ei)) continue;
-      const e = G.e[ei], v = e[0] === u ? e[1] : e[0], nd = d + (ne && ne.has(ei) ? e[2] * 30 + 20000 : e[2]);
-      if (nd < dist[v]) { dist[v] = nd; prev[v] = ei; push([nd, v]); }
-    }
-  }
-  return { dist, prev };
-}
-function timDuong(a, b, ne, chan) {
-  const { dist, prev } = dijkstra(a, b, ne, chan);
-  if (!isFinite(dist[b])) return null;
-  const canh = []; let u = b, dai = 0;
-  while (u !== a) { const ei = prev[u]; const e = G.e[ei]; const tu = e[0] === u ? e[1] : e[0]; canh.push([ei, tu, u]); dai += e[2]; u = tu; }
-  return { dai, canh: canh.reverse() };
-}
-
-// hướng la bàn (độ) từ p tới q, dương là theo chiều kim đồng hồ
-function huong(p, q) { const k = Math.cos(p[0] * Math.PI / 180); return Math.atan2((q[1] - p[1]) * k, q[0] - p[0]) * 180 / Math.PI; }
-function goc(pts, i) {
-  if (i <= 0 || i >= pts.length - 1) return 0;
-  const d = huong(pts[i], pts[Math.min(pts.length - 1, i + 4)]) - huong(pts[Math.max(0, i - 4)], pts[i]);
-  return ((d + 540) % 360) - 180;
-}
-
-function noi(lv) { $('#loi-vua').textContent = lv; }
-
-function tenGan(ll) {
-  let best = null, bd = Infinity;
-  for (const d of DIA_DANH) { const x = map.distance(ll, [d[1], d[2]]); if (x < bd) { bd = x; best = d; } }
-  return bd < 1500 ? best[0] : bd < 15000 ? 'Gần ' + best[0].replace('Chợ nổi', 'chợ nổi') : 'Điểm đã chấm';
-}
-
-// mùa nước nổi
-let nuocNoi = false;
-const gioiHan = () => nuocNoi ? 10000 : 3000;
-const lopNuoc = L.rectangle([[-85, -180], [85, 180]], { stroke: false, fillColor: '#1878be', fillOpacity: .16, interactive: false });
-function datNuocNoi(bat) {
-  nuocNoi = bat;
-  $('#chip-nuoc').classList.toggle('bat', bat);
-  $('#chip-nuoc').textContent = bat ? '🌊 Mùa nước nổi: BẬT' : '🌊 Mùa nước nổi';
-  bat ? lopNuoc.addTo(map).bringToBack() : lopNuoc.remove();
-  if (diemA && diemB) chiDuong();
-  else noi(bat ? 'Nước lên rồi. Cách sông 10 km vẫn tính là đường thủy.' : 'Nước rút rồi. Cách sông quá 3 km thì bạn tự lội.');
-}
-$('#chip-nuoc').onclick = () => datNuocNoi(!nuocNoi);
-
-// chợ nổi
-const lopCho = L.layerGroup(CHO_NOI.map(([t, la, lo]) => L.marker([la, lo], {
-  icon: L.divIcon({ className: '', iconSize: null, iconAnchor: [14, 13], html: `<div class="cho">🛶 ${esc(t.replace('Chợ nổi ', ''))}</div>` }),
-}).on('click', () => datDiem(diemA && !diemB ? 'B' : 'A', L.latLng(la, lo), t))));
-$('#chip-cho').onclick = () => {
-  const bat = !map.hasLayer(lopCho);
-  bat ? lopCho.addTo(map) : lopCho.remove();
-  $('#chip-cho').classList.toggle('bat', bat);
-  noi(bat ? 'Chợ nổi đây. Bấm vô một chợ để ta chỉ đường. Mua gì thì mua, đừng mua lục bình.' : CHAO);
-};
-$('#chip-lb').onclick = () => noi('Lục bình trôi nhanh quá, ta vẽ không kịp. Gặp thì né, đi sát bờ.');
-$('#chip-xang').onclick = () => noi('Cá không đổ xăng. Ghe máy thì ghé chợ nổi hỏi bà con.');
-$('#chip-ket').onclick = () => noi('Kẹt xe trên sông: 0 chỗ. Kẹt lục bình: chưa đếm.');
-
-// báo chốt cần thủ: người dùng chấm chỗ có cần câu, lưới, đáy; tuyến đi vòng tránh các khúc trong 250 m quanh chốt
-const BAN_KINH_CHOT = 250;
-let baoChot = false, hopCanh = null, canhChot = new Set(), chotCanh = [];
-const chot = [], lopChot = L.layerGroup().addTo(map);
-const ICON_CHOT = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: '<div class="chot" title="Chốt cần thủ. Bấm để gỡ">🎣</div>' });
-function hinhCanh(ei) {
-  if (!hopCanh) hopCanh = new Array(G.e.length);
-  if (!hopCanh[ei]) {
-    const pts = giaiHinh(G.g[G.e[ei][4]]);
-    let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
-    for (const [la, lo] of pts) { a = Math.min(a, la); b = Math.max(b, la); c = Math.min(c, lo); d = Math.max(d, lo); }
-    hopCanh[ei] = { pts, hop: [a, b, c, d] };
-  }
-  return hopCanh[ei];
-}
-// khoảng cách (m) từ điểm c tới đoạn p-q, đủ chính xác ở vài km
-function kcDoan(c, p, q) {
-  const kx = 111320 * Math.cos(c.lat * Math.PI / 180), ky = 110540;
-  const ax = (p[1] - c.lng) * kx, ay = (p[0] - c.lat) * ky, bx = (q[1] - c.lng) * kx, by = (q[0] - c.lat) * ky;
-  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
-  const t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0;
-  return Math.hypot(ax + t * dx, ay + t * dy);
-}
-function canhGanChot(c) { return canhGan(c, BAN_KINH_CHOT); }
-function canhGan(c, r) {
-  const s = new Set(), dl = r / 110540, dn = r / (111320 * Math.cos(c.lat * Math.PI / 180));
-  for (let ei = 0; ei < G.e.length; ei++) {
-    if (G.t[G.e[ei][3]] === LOI) continue;
-    const { pts, hop } = hinhCanh(ei);
-    if (c.lat < hop[0] - dl || c.lat > hop[1] + dl || c.lng < hop[2] - dn || c.lng > hop[3] + dn) continue;
-    for (let i = 1; i < pts.length; i++) if (kcDoan(c, pts[i - 1], pts[i]) < r) { s.add(ei); break; }
-  }
-  return s;
-}
-function tinhCanhChot() {
-  if (!G) return;
-  chotCanh = chot.map(canhGanChot);
-  canhChot = new Set(chotCanh.flatMap(x => [...x]));
-}
-function veChot() {
-  lopChot.clearLayers();
-  chot.forEach((c, j) => L.marker(c, { icon: ICON_CHOT, zIndexOffset: 1500 }).on('click', () => goChot(j)).addTo(lopChot));
-  $('#chip-chot').textContent = baoChot ? '🎣 Đang báo chốt: chấm lên sông' : chot.length ? `🎣 Báo chốt (${chot.length})` : '🎣 Báo chốt';
-}
-function sauKhiDoiChot(lv) {
-  tinhCanhChot(); veChot();
-  if (diemA && diemB) { chiDuong(); return; }
-  ghiLink(); if (lv) noi(lv);
-}
-function themChot(ll, imLang) {
-  if (chot.length >= 20) return noi('20 chốt rồi. Khúc này cần thủ đông quá, ta đề nghị đổi sông.');
-  chot.push(ll);
-  if (imLang) return veChot();
-  sauKhiDoiChot(`Đã ghi chốt thứ ${chot.length}. Ta sẽ né trong vòng ${BAN_KINH_CHOT} m. Bấm vô chốt để gỡ.`);
-}
-function goChot(j) {
-  chot.splice(j, 1);
-  sauKhiDoiChot(chot.length ? `Gỡ rồi. Còn ${chot.length} chốt.` : 'Hết chốt. Sông sạch.');
-}
-$('#chip-chot').onclick = () => {
-  baoChot = !baoChot;
-  $('#chip-chot').classList.toggle('bat', baoChot);
-  veChot();
-  noi(baoChot ? 'Thấy cần thủ, lưới, đáy ở đâu thì chấm vô đó. Ta tìm đường vòng. Chia sẻ link thì chốt đi theo, bạn bè cũng né được.'
-    : chot.length ? `Đã báo ${chot.length} chốt. Giờ chấm điểm đi, điểm đến như thường.` : CHAO);
-};
-
-// triều cường: 6 cống ngăn triều lớn của TP.HCM (dự án chống ngập do triều). Vị trí lấy từ OpenStreetMap.
-// Bật lên thì cống đóng: khúc kênh đi qua cống bị chặn hẳn, tuyến đi vòng hoặc chờ triều xuống.
-// Cầu Kinh, Bà Bướm là cống nhỏ, OSM chưa có vị trí nên chưa đưa vào.
-const CONG = [
-  ['Bến Nghé', [[10.76779, 106.70340]]], ['Tân Thuận', [[10.75654, 106.72119]]], ['Phú Xuân', [[10.70337, 106.74070]]],
-  ['Mương Chuối', [[10.66800, 106.72891]]], ['Cây Khô', [[10.67343, 106.67979], [10.67268, 106.68098]]], ['Phú Định', [[10.71096, 106.62173]]],
-];
-const BAN_KINH_CONG = 60;
-let trieuCuong = false, congCanh = [], canhCong = new Set();
-const lopCong = L.layerGroup();
-const chanCong = () => trieuCuong ? canhCong : null;
-const tenCong = ds => ds.map(j => CONG[j][0]).join(', ');
-const congTren = kk => CONG.map((_, j) => j).filter(j => kk.canh.some(([ei]) => congCanh[j].has(ei)));
-function tinhCanhCong() {
-  congCanh = CONG.map(([, ds]) => new Set(ds.flatMap(([la, lo]) => [...canhGan(L.latLng(la, lo), BAN_KINH_CONG)])));
-  canhCong = new Set(congCanh.flatMap(x => [...x]));
-}
-function veCong() {
-  lopCong.clearLayers();
-  CONG.forEach(([ten, ds]) => {
-    const la = ds.reduce((s, p) => s + p[0], 0) / ds.length, lo = ds.reduce((s, p) => s + p[1], 0) / ds.length;
-    L.marker([la, lo], { zIndexOffset: 1200, icon: L.divIcon({ className: '', iconSize: null, iconAnchor: [0, 0],
-      html: `<div class="cong ${trieuCuong ? 'dong' : ''}">Cống ${esc(ten)}${trieuCuong ? ' · đóng' : ''}</div>` }) })
-      .on('click', () => noi(trieuCuong ? `Cống ngăn triều ${ten}: đang đóng. Hai bên cống nước chênh cả 2 m, cá nhảy không nổi.`
-        : `Cống ngăn triều ${ten}: đang tính là mở. Triều cường thì cống đóng, bấm 🚧 Triều cường để coi đường vòng.`))
-      .addTo(lopCong);
-  });
-  const hien = trieuCuong || map.getZoom() >= 11;
-  hien ? lopCong.addTo(map) : lopCong.remove();
-}
-map.on('zoomend', () => { if (!trieuCuong) veCong(); });
-function datTrieu(bat, imLang) {
-  trieuCuong = bat;
-  $('#chip-trieu').classList.toggle('bat', bat);
-  $('#chip-trieu').textContent = bat ? '🚧 Triều cường: cống đóng' : '🚧 Triều cường';
-  veCong();
-  if (imLang) return;
-  if (dangQue) return veQue();
-  if (diemA && diemB) return chiDuong();
-  ghiLink();
-  if (bat) map.fitBounds(L.latLngBounds(CONG.flatMap(c => c[1])), Object.assign(lePad(), { maxZoom: 12 }));
-  noi(bat ? `Triều cường lên. ${CONG.length} cống ngăn triều đóng: ${tenCong(CONG.map((_, j) => j))}. Đường nào qua cống thì ta tìm đường vòng.`
-    : 'Triều xuống, cống mở. Cá đi như thường.');
-}
-$('#chip-trieu').onclick = () => { if (G) datTrieu(!trieuCuong); };
-
-// về quê ăn Tết: một lần Dijkstra từ điểm đi tới mọi thành phố, tính ngày phải xuất phát để kịp mùng 1
-const MUNG_1 = new Date(2027, 1, 6);
-function veQue() {
-  if (!G) return;
-  const tu = diemA ? [tenA, diemA.lat, diemA.lng] : THANH_PHO[0];
-  const a = nutGanNhat(tu[1], tu[2]);
-  if (!a || a.d > gioiHan()) return noi('Điểm đi xa sông quá. Chấm lại điểm đi gần sông giùm ta.');
-  const goc = L.latLng(tu[1], tu[2]), tenGoc = tu[0];
-  if (diemB) datLai(); else xoaTuyen();
-  diemA = goc; tenA = tenGoc; $('#o-tu').value = tenGoc; veGhim();
-  dangQue = true;
-  const { dist } = dijkstra(a.i, -1, chot.length ? canhChot : null, chanCong());
-  const ngay = Math.ceil((MUNG_1 - new Date()) / 864e5);
-  const tenChe = CHE_DO.find(c => c[2] === toc)[1].toLowerCase();
-  const hang = THANH_PHO.filter(d => d[0] !== tenGoc).map(([t, la, lo]) => {
-    const b = nutGanNhat(la, lo);
-    return { t, la, lo, m: b && b.d <= gioiHan() ? dist[b.i] : Infinity };
-  }).filter(h => isFinite(h.m) && h.m > 2000).sort((x, y) => x.m - y.m);
-  const ngayDi = h => new Date(MUNG_1 - h.m / toc * 36e5);
-  const fmt = d => d.getDate() + '/' + (d.getMonth() + 1);
-  $('#ket-qua').innerHTML = `
-    <div class="tom-tat">
-      <div class="tg">Về quê ăn Tết <span class="km">bằng đường sông</span></div>
-      <div class="phu">Từ ${esc(tenGoc)} · mùng 1 Tết là 6/2/2027${ngay > 0 ? `, còn ${ngay} ngày` : ''} · đang tính theo ${esc(tenChe)}${trieuCuong ? ' · cống ngăn triều đóng' : ''}</div>
-    </div>
-    <table class="que">${hang.map((h, i) => { const d = ngayDi(h), tre = d < new Date();
-      return `<tr data-i="${i}"><td>${esc(h.t)}<small>${km(h.m)}</small></td><td>${gio(h.m / toc)}</td><td class="${tre ? 'tre' : ''}">${tre ? 'Trễ rồi.<small>Ăn Tết năm sau</small>' : 'Đi trước ' + fmt(d) + '<small>để kịp mùng 1</small>'}</td></tr>`; }).join('')}</table>`;
-  $('#ket-qua').querySelectorAll('tr').forEach(tr => tr.onclick = () => { const h = hang[+tr.dataset.i]; datDiem('B', L.latLng(h.la, h.lo), h.t); });
-  const xa = hang[hang.length - 1];
-  noi(xa ? `Về ${xa.t} thì ${tenChe} mất ${gio(xa.m / toc)}, phải đi trước ${fmt(ngayDi(xa))}. Bấm vô một tỉnh để ta vẽ đường.` : 'Từ đây không về được tỉnh nào bằng đường sông. Ăn Tết tại chỗ.');
-  map.fitBounds([[8.7, 104.5], [11.0, 106.9]], lePad());
-  const cuon = $('.cuon'); cuon.scrollTop = $('#ket-qua').offsetTop - cuon.offsetTop;
-}
-$('#chip-tet').onclick = veQue;
-
-// chế độ di chuyển
-$('#che-do').innerHTML = CHE_DO.map(([i, t, v]) => `<button type="button" title="${t}" class="${v ? '' : 'khong'}"><span class="i">${i}</span><span class="t">${t}</span></button>`).join('');
-const nutCheDo = [...$('#che-do').children];
-function capNhatCheDo() {
-  nutCheDo.forEach((b, i) => {
-    const [, ten, v] = CHE_DO[i];
-    b.classList.toggle('chon', v === toc);
-    b.querySelector('.t').textContent = kq ? (v ? gio(kq.dai / v) : 'Không hỗ trợ') : ten;
-  });
-  const e = $('#tg-lon');
-  if (e && kq) e.textContent = gio(kq.dai / toc);
-}
-nutCheDo.forEach((b, i) => b.onclick = () => {
-  const [, ten, v] = CHE_DO[i];
-  if (!v) return noi('Xe máy: caMap không hỗ trợ. Ta là vua dưới nước, không phải vua đường bộ.');
-  toc = v; capNhatCheDo();
-  if (dangQue) return veQue();
-  if (kq) noi(`${ten}: ${gio(kq.dai / toc)}. ${v === 2000 ? 'Cá bơi chậm nhưng chắc.' : v === 5000 ? 'Chèo đều tay, mỏi thì ghé chợ nổi.' : 'Ghe máy nhanh, nhớ né lục bình.'}`);
-});
-
-function veGhim() {
-  [ghimA, ghimB].forEach(g => g && g.remove()); ghimA = ghimB = null;
-  if (diemA) ghimA = L.circleMarker(diemA, { radius: 7, color: '#1f1f1f', weight: 3, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(map);
-  if (diemB) ghimB = L.marker(diemB, { icon: PIN, interactive: false, zIndexOffset: 1000 }).addTo(map);
-}
-
-function xoaTuyen() {
-  [lopTuyen, caMarker].forEach(x => x && x.remove()); lopTuyen = caMarker = null;
-  if (hoat) cancelAnimationFrame(hoat);
-  kq = null; theo = false; dangQue = false;
-  $('#ket-qua').innerHTML = '';
-  capNhatCheDo();
-}
-
-function datLai() {
-  xoaTuyen();
-  diemA = diemB = null; tenA = tenB = '';
-  $('#o-tu').value = $('#o-den').value = '';
-  veGhim();
-  ghiLink();
-  noi(CHAO);
-}
-
-function datDiem(loai, ll, ten) {
-  if (loai === 'A') { diemA = ll; tenA = ten; $('#o-tu').value = ten; }
-  else { diemB = ll; tenB = ten; $('#o-den').value = ten; }
-  veGhim();
-  if (diemA && diemB) { noi('Để ta coi con nước…'); setTimeout(chiDuong, 30); }
-  else noi(diemA ? 'Rồi. Giờ chọn điểm đến, gõ tên hoặc chấm trên bản đồ.' : 'Rồi. Giờ chọn điểm đi.');
-}
-
-function cham(ll) {
-  if (!G) return;
-  if (diemA && diemB) datLai();
-  datDiem(diemA ? 'B' : 'A', ll, tenGan(ll));
-}
-map.on('click', ev => baoChot ? themChot(ev.latlng) : cham(ev.latlng));
-
-function chiDuong() {
-  xoaTuyen();
-  const a = nutGanNhat(diemA.lat, diemA.lng), b = nutGanNhat(diemB.lat, diemB.lng);
-  if (!a || !b || a.d > gioiHan() || b.d > gioiHan()) {
-    const xa = Math.max(a ? a.d : Infinity, b ? b.d : Infinity);
-    noi(isFinite(xa) ? `Điểm này cách sông ${km(xa)}. Đoạn đó caMap không phục vụ. Bạn tự lội.` : 'Chỗ này không có sông. Ta không tới được, ta là vua dưới nước.');
-    return;
-  }
-  const kMo = timDuong(a.i, b.i);
-  if (!kMo) { noi('Không có đường sông nào nối hai điểm này. Ta đề nghị chờ mùa nước nổi.'); return; }
-  const congMo = congTren(kMo);
-  const k0 = trieuCuong && congMo.length ? timDuong(a.i, b.i, null, canhCong) : kMo;
-  if (!k0) {
-    ghiLink();
-    map.fitBounds(L.latLngBounds([diemA, diemB, ...congMo.flatMap(j => CONG[j][1])]), lePad());
-    noi(`Triều cường, cống ${tenCong(congMo)} đang đóng. Không có đường vòng. Chờ triều xuống rồi đi, cá cũng phải chờ.`);
-    return;
-  }
-  const k = chot.length ? timDuong(a.i, b.i, canhChot, chanCong()) : k0;
-  const quaChot = kk => chot.filter((c, j) => kk.canh.some(([ei]) => chotCanh[j].has(ei))).length;
-  const chotThang = chot.length ? quaChot(k0) : 0, chotCon = chot.length ? quaChot(k) : 0;
-  const pts = [], buoc = [];
-  for (const [ei, tu] of k.canh) {
-    const e = G.e[ei];
-    let h = giaiHinh(G.g[e[4]]);
-    if (e[0] !== tu) h = h.slice().reverse();
-    const dau = pts.length ? pts.length - 1 : 0;
-    if (pts.length) h = h.slice(1);
-    pts.push(...h);
-    const ten = G.t[e[3]];
-    if (buoc.length && buoc[buoc.length - 1].ten === ten) buoc[buoc.length - 1].m += e[2];
-    else buoc.push({ ten, m: e[2], i: dau });
-  }
-  const gop = [];
-  for (const s of buoc) { if (s.m < 300 && gop.length) gop[gop.length - 1].m += s.m; else gop.push({ ...s }); }
-  const congVong = trieuCuong ? congMo : [], congQua = congTren(k);
-  kq = { dai: k.dai, pts, gop, chotThang, chotCon, vong: k.dai - k0.dai, congVong, congQua };
-
-  lopTuyen = L.layerGroup([
-    L.polyline(pts, { color: '#0b57d0', weight: 9, opacity: 1, lineJoin: 'round', lineCap: 'round', interactive: false }),
-    L.polyline(pts, { color: '#4b8ff7', weight: 5.5, opacity: 1, lineJoin: 'round', lineCap: 'round', interactive: false }),
-  ]).addTo(map);
-  veGhim();
-  veKetQua();
-  capNhatCheDo();
-  map.fitBounds(L.latLngBounds(pts), lePad());
-  boi(pts);
-  ghiLink();
-
-  const loi = chotThang ? (chotCon === 0 ? `Né được ${chotThang} chốt cần thủ, đi vòng thêm ${km(Math.max(0, k.dai - k0.dai))}. Không ai thấy cá.`
-      : chotCon < chotThang ? `Né được ${chotThang - chotCon} chốt. Còn ${chotCon} chốt không có đường vòng, bơi lẹ qua.`
-      : `Đường này phải đi ngang ${chotCon} chốt, không có đường vòng. Bơi lẹ, đừng ngó mồi.`)
-    : congVong.length ? `Triều cường, cống ${tenCong(congVong)} đóng. Ta đi vòng thêm ${km(Math.max(0, k0.dai - kMo.dai))}. Hai bên cống nước chênh cả 2 m, cá nhảy không nổi.`
-    : congQua.length ? `Đường này qua cống ngăn triều ${tenCong(congQua)}. Ta đang tính cống mở. Triều cường thì cống đóng: bấm 🚧 Triều cường để coi đường vòng.`
-    : k.dai > 100000 ? `Đường xa ${km(k.dai)}. Cá bơi mất ${gio(k.dai / 2000)}. Ta khuyên đi ghe.`
-    : k.canh.length > 40 ? 'Đường này nhiều kênh nhỏ. Hỏi thăm bà con hai bên bờ cho chắc.'
-    : 'Đường đây. Không kẹt xe, không đèn đỏ. Cẩn thận lục bình.';
-  const xaNhat = Math.max(a.d, b.d);
-  noi(xaNhat > 3000 ? `Mùa nước nổi nên ta cho bạn lội ${km(xaNhat)} ra sông. ` + loi : loi);
-}
-
-function veKetQua() {
-  const { dai, pts, gop } = kq;
-  const dong = gop.map((s, i) => {
-    let ic, cls = '', txt;
-    if (i === 0) {
-      ic = IC.song; cls = 'nuoc';
-      txt = s.ten === LOI ? 'Xuống nước, tự lội qua bờ' : `Xuống nước, bơi theo <b>${esc(s.ten)}</b>`;
-    } else if (s.ten === LOI) {
-      ic = IC.song; cls = 'nuoc'; txt = 'Tự lội qua bờ. Cá cũng vậy';
-    } else {
-      const d = goc(pts, s.i), vo = s.ten.includes('không tên');
-      const [k, dt] = Math.abs(d) < 25 ? ['thang', vo ? 'Đi thẳng vô' : 'Bơi thẳng vào']
-        : Math.abs(d) > 150 ? ['quay', 'Quay đầu vào']
-        : d > 0 ? ['phai', vo ? 'Quẹo phải vô' : 'Rẽ phải vào'] : ['trai', vo ? 'Quẹo trái vô' : 'Rẽ trái vào'];
-      ic = IC[k]; txt = `${dt} <b>${esc(s.ten)}</b>`;
-    }
-    const lb = s.m > 10000 && s.ten !== LOI ? '<div class="lb">🌿 Khúc dài, coi chừng lục bình. Đi sát bờ.</div>' : '';
-    return `<li><span class="ic ${cls}">${ic}</span><div class="nd"><div>${txt}</div><div class="kc">${km(s.m)}</div>${lb}</div></li>`;
-  }).join('') + `<li><span class="ic do">${IC.toi}</span><div class="nd"><div><b>${esc(tenB)}</b></div><div class="kc">Tới nơi. Lên bờ cẩn thận.</div></div></li>`;
-  $('#ket-qua').innerHTML = `
-    <div class="tom-tat">
-      <div class="tg"><span id="tg-lon"></span> <span class="km">(${km(dai)})</span></div>
-      <div class="phu">${kq.chotThang ? (kq.chotCon ? `Đi ngang ${kq.chotCon} chốt cần thủ` : `Né ${kq.chotThang} chốt cần thủ`) : kq.congVong.length ? `Vòng qua ${kq.congVong.length} cống đang đóng` : kq.congQua.length ? `Qua cống ${esc(tenCong(kq.congQua))}` : 'Tuyến nhanh nhất'} · ${gop.length - 1} lần quẹo · 0 đèn đỏ · 0 biển báo</div>
-      <div class="hang-nut">
-        <button class="nut chinh" id="bat-dau" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 19-7-4-7 4z"/></svg><span>Bắt đầu</span></button>
-        <button class="nut" id="chia-se" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Chia sẻ</button>
-        <button class="nut" id="lai" type="button">Chấm lại</button>
-      </div>
-    </div>
-    <div class="tieu-de">Lộ trình từ ${esc(tenA)}</div>
-    <ol class="buoc">${dong}</ol>`;
-  $('#lai').onclick = datLai;
-  $('#bat-dau').onclick = batDau;
-  $('#chia-se').onclick = () => {
-    const xong = () => noi('Đã chép link. Gửi cho người ở bên kia sông.');
-    const tay = () => noi('Link đây, chép tay giùm ta: ' + location.href);
-    if (navigator.share && hep()) navigator.share({ title: 'caMap', text: `Lộ trình đường sông ${km(dai)}`, url: location.href }).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(xong, tay);
-    else tay();
-  };
-}
-
-function batDau() {
-  if (!kq) return;
-  theo = !theo;
-  $('#bat-dau span').textContent = theo ? 'Dừng' : 'Bắt đầu';
-  if (theo) {
-    map.setView(kq.pts[0], 14);
-    boi(kq.pts, 90000);
-    noi('Xuống nước. Ta bơi trước, bạn theo sau. Gặp lục bình thì né.');
-  } else {
-    boi(kq.pts);
-    map.fitBounds(L.latLngBounds(kq.pts), lePad());
-    noi('Dừng. Lên bờ nghỉ chút.');
-  }
-}
-map.on('dragstart', () => {
-  if (!theo) return;
-  theo = false;
-  const n = $('#bat-dau span'); if (n) n.textContent = 'Bắt đầu';
-});
-
-function boi(pts, tg) {
-  if (hoat) cancelAnimationFrame(hoat);
-  if (caMarker) caMarker.remove();
-  caMarker = L.marker(pts[0], { icon: CA, interactive: false, zIndexOffset: 2000 }).addTo(map);
-  const dd = [0]; for (let i = 1; i < pts.length; i++) dd.push(dd[i - 1] + map.distance(pts[i - 1], pts[i]));
-  const tong = dd[dd.length - 1], thoiGian = tg || Math.min(12000, Math.max(4000, tong / 20));
-  let t0, lanPan = 0;
-  const buoc = t => {
-    if (!t0) t0 = t;
-    const s = ((t - t0) % thoiGian) / thoiGian * tong;
-    let i = 1; while (i < dd.length - 1 && dd[i] < s) i++;
-    const f = (s - dd[i - 1]) / Math.max(1, dd[i] - dd[i - 1]);
-    const la = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, lo = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
-    caMarker.setLatLng([la, lo]);
-    if (theo && t - lanPan > 200) { map.panTo([la, lo], { animate: false }); lanPan = t; }
-    const p1 = map.latLngToLayerPoint(pts[i - 1]), p2 = map.latLngToLayerPoint(pts[i]);
-    const g = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-    const el = caMarker.getElement(); if (el) el.firstChild.style.transform = `rotate(${g}deg)` + (Math.abs(g) > 90 ? ' scaleY(-1)' : '');
-    hoat = requestAnimationFrame(buoc);
-  };
-  hoat = requestAnimationFrame(buoc);
-}
-
-// ô nhập điểm: địa danh có sẵn trước, rồi tìm địa chỉ thật trên OpenStreetMap (Photon)
-function timDiaDanh(s) {
-  const k = boDau(s); if (!k) return null;
-  return DIA_DANH.find(d => boDau(d[0]) === k) || DIA_DANH.find(d => boDau(d[0]).includes(k)) || null;
-}
-const goiY = $('#goi-y');
-let oDang = null, hangGY = [], chonGY = -1, henGY = 0, lanGY = 0;
-function veGoiY(dangDo) {
-  if (!oDang || (!hangGY.length && !dangDo)) { goiY.hidden = true; return; }
-  goiY.style.top = (oDang.offsetTop + oDang.offsetHeight + 4) + 'px';
-  goiY.innerHTML = hangGY.map((h, i) => `<button type="button" class="gy${i === chonGY ? ' chon' : ''}" data-i="${i}"><span class="gy-ic">${h.ic}</span><span><b>${esc(h.ten)}</b>${h.phu ? `<small>${esc(h.phu)}</small>` : ''}</span></button>`).join('')
-    + (dangDo ? '<div class="gy-cuoi">Thủy Vương đang dò…</div>' : hangGY.some(h => h.osm) ? '<div class="gy-cuoi">Địa chỉ từ OpenStreetMap (Photon)</div>' : '');
-  goiY.hidden = false;
-}
-function anGoiY() { hangGY = []; chonGY = -1; lanGY++; clearTimeout(henGY); goiY.hidden = true; }
-function chonGoiY(i) {
-  const h = hangGY[i], o = oDang; if (!h || !o) return;
-  anGoiY();
-  o.blur();
-  datDiem(o.id === 'o-tu' ? 'A' : 'B', L.latLng(h.lat, h.lon), h.ten);
-  if (!(diemA && diemB)) map.setView([h.lat, h.lon], Math.max(map.getZoom(), 12));
-}
-goiY.addEventListener('mousedown', e => { const b = e.target.closest('.gy'); if (b) { e.preventDefault(); chonGoiY(+b.dataset.i); } });
-const TEN_LOAI = { city: 'Thành phố', town: 'Thị trấn', village: 'Làng', hamlet: 'Ấp', suburb: 'Khu vực', river: 'Đường thủy', canal: 'Kênh', stream: 'Rạch', marketplace: 'Chợ' };
-async function doPhoton(q, lan) {
-  try {
-    const u = 'https://photon.komoot.io/api/?' + new URLSearchParams({ q, limit: 7, lang: 'default', lat: 10.2, lon: 105.8, bbox: '104.4,8.4,107.3,11.4' });
-    const j = await (await fetch(u)).json();
-    if (lan !== lanGY) return;
-    const da = new Set(hangGY.map(h => boDau(h.ten)));
-    for (const f of j.features || []) {
-      const p = f.properties, [lon, lat] = f.geometry.coordinates;
-      const ten = p.name || [p.housenumber, p.street].filter(Boolean).join(' ');
-      if (!ten || da.has(boDau(ten))) continue;
-      da.add(boDau(ten));
-      const phu = [TEN_LOAI[p.osm_value], p.street && p.name ? p.street : '', p.district, p.city || p.county, p.state].filter((x, i, a) => x && x !== ten && a.indexOf(x) === i).join(', ');
-      hangGY.push({ ten, phu, lat, lon, osm: true, ic: p.osm_key === 'waterway' ? '🌊' : p.osm_key === 'place' || p.osm_key === 'boundary' ? '📍' : '🏠' });
-    }
-    veGoiY(false);
-    if (!hangGY.length) noi(`Ta dò không ra "${q}". Gõ thêm tên xã, huyện, hoặc chấm trên bản đồ.`);
-  } catch { if (lan === lanGY) { veGoiY(false); noi('Mạng chập chờn, ta dò không được. Chấm trên bản đồ giùm ta.'); } }
-}
-[['#o-tu', 'A'], ['#o-den', 'B']].forEach(([id, loai]) => {
-  const o = $(id);
-  o.addEventListener('focus', () => { oDang = o; });
-  o.addEventListener('input', () => {
-    oDang = o; lanGY++; clearTimeout(henGY); chonGY = -1;
-    const v = o.value.trim();
-    if (!G || !v) { anGoiY(); return; }
-    const k = boDau(v);
-    hangGY = DIA_DANH.filter(d => boDau(d[0]).includes(k)).slice(0, 4).map(d => ({ ten: d[0], phu: d[0].startsWith('Chợ nổi') ? 'Chợ nổi' : 'Thành phố', lat: d[1], lon: d[2], ic: d[0].startsWith('Chợ nổi') ? '🛶' : '🏙️' }));
-    if (v.length >= 3) { const lan = lanGY; veGoiY(true); henGY = setTimeout(() => doPhoton(v, lan), 350); }
-    else veGoiY(false);
-  });
-  o.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      if (!hangGY.length) return;
-      e.preventDefault();
-      chonGY = (chonGY + (e.key === 'ArrowDown' ? 1 : hangGY.length - 1) + (chonGY < 0 && e.key === 'ArrowUp' ? 1 : 0)) % hangGY.length;
-      veGoiY(false);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (hangGY.length) chonGoiY(Math.max(0, chonGY));
-      else { const d = timDiaDanh(o.value); if (d) { o.blur(); datDiem(loai, L.latLng(d[1], d[2]), d[0]); } }
-    } else if (e.key === 'Escape') { anGoiY(); o.blur(); }
-  });
-  o.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== o) { if (oDang === o) anGoiY(); if (!o.value.trim() || o.value !== (loai === 'A' ? tenA : tenB)) o.value = loai === 'A' ? tenA : tenB; } }, 150));
-});
-$('#doi').onclick = () => {
-  [diemA, diemB] = [diemB, diemA]; [tenA, tenB] = [tenB, tenA];
-  $('#o-tu').value = tenA; $('#o-den').value = tenB;
-  veGhim();
-  if (diemA && diemB) chiDuong();
-};
-
-$('#dinh-vi').onclick = () => {
-  if (!navigator.geolocation) return noi('Máy bạn không cho biết bạn ở đâu. Ta cũng không hỏi.');
-  noi('Để ta dò sóng…');
-  navigator.geolocation.getCurrentPosition(p => {
-    const ll = L.latLng(p.coords.latitude, p.coords.longitude);
-    map.setView(ll, 12);
-    if (diemA && diemB) datLai();
-    datDiem('A', ll, 'Vị trí của bạn');
-  }, () => noi('Bạn không cho ta biết bạn ở đâu. Cũng được, cá cũng có quyền riêng tư.'));
-};
-
-const toaDo = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
-function ghiLink() {
-  const h = [];
-  if (diemA && diemB && kq) h.push('tu=' + toaDo(diemA), 'den=' + toaDo(diemB));
-  if (nuocNoi) h.push('nuoc=noi');
-  if (trieuCuong) h.push('trieu=cuong');
-  if (chot.length) h.push('chot=' + chot.map(toaDo).join('_'));
-  history.replaceState(null, '', h.length ? '#' + h.join('&') : location.pathname + location.search);
-}
-function docLink() {
-  const q = new URLSearchParams(location.hash.slice(1));
-  const doc = k => { const v = (q.get(k) || '').split(',').map(Number); return v.length === 2 && v.every(isFinite) ? L.latLng(v[0], v[1]) : null; };
-  const a = doc('tu'), b = doc('den');
-  if (q.get('nuoc') === 'noi') datNuocNoi(true);
-  if (q.get('trieu') === 'cuong') datTrieu(true, true);
-  for (const v of (q.get('chot') || '').split('_')) { const c = v.split(',').map(Number); if (c.length === 2 && c.every(isFinite)) themChot(L.latLng(c[0], c[1]), true); }
-  if (chot.length) tinhCanhChot();
-  if (a && b) { datDiem('A', a, tenGan(a)); datDiem('B', b, tenGan(b)); }
-  else if (q.has('que')) veQue();
-}
-
-fetch('river.json').then(r => r.json()).then(data => {
-  G = data;
-  adj = Array.from({ length: G.n.length }, () => []);
-  G.e.forEach((e, i) => { adj[e[0]].push(i); adj[e[1]].push(i); });
-  dungLuoi();
-  const lop = L.layerGroup();
-  const ren = L.canvas({ padding: .3 });
-  G.e.forEach(e => {
-    const lon = G.t[e[3]];
-    if (lon === LOI) return;
-    const chinh = /^(Sông|sông)/.test(lon) && !lon.includes('không tên');
-    L.polyline(giaiHinh(G.g[e[4]]), { renderer: ren, color: '#4a9be0', weight: chinh ? 1.8 : .8, opacity: chinh ? .45 : .2, interactive: false }).addTo(lop);
-  });
-  lop.addTo(map);
-  const tongKm = G.e.reduce((s, e) => s + (G.t[e[3]] === LOI ? 0 : e[2]), 0) / 1000;
-  $('#chi-so').innerHTML = `<span><b>${Math.round(tongKm).toLocaleString('vi-VN')} km</b> sông kênh</span><span><b>0</b> biển báo</span><span><b>0</b> đèn đỏ</span><span><b>1</b> Thủy Vương</span>`;
-  $('#dang-tai').remove();
-  tinhCanhCong(); veCong();
-  docLink();
-});
-</script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="models3d.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
