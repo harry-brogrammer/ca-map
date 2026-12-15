@@ -1,0 +1,33 @@
+name: CaMap
+options:
+  bundleIdPrefix: com.taolaolab
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.0"
+packages:
+  CaMapCore:
+    path: CaMapCore
+targets:
+  CaMap:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: CaMapApp
+        excludes:
+          - "**/*.md"
+    resources:
+      - path: CaMapApp/Resources/river.json
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.taolaolab.camap
+        PRODUCT_NAME: caMap
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        INFOPLIST_FILE: CaMapApp/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - package: CaMapCore

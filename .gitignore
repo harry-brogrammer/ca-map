@@ -4,3 +4,10 @@ node_modules/
 dist/
 .vite/
 *.local
+
+# Swift / Xcode
+.build/
+.swiftpm/
+xcuserdata/
+DerivedData/
+*.xcuserstate
