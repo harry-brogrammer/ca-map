@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --gm-bg: #ffffff;
+    --gm-bg-subtle: #f8f9fa;
+    --gm-bg-hover: #f1f3f4;
+    --gm-ink: #202124;
+    --gm-ink-sub: #5f6368;
+    --gm-border: #dadce0;
+    --gm-blue: #1a73e8;
+    --gm-blue-soft: #e8f0fe;
+    --gm-blue-text: #1967d2;
+  }
+
+  [data-theme='dark'] {
+    --gm-bg: #202124;
+    --gm-bg-subtle: #292a2d;
+    --gm-bg-hover: #35363a;
+    --gm-ink: #e8eaed;
+    --gm-ink-sub: #9aa0a6;
+    --gm-border: #3c4043;
+    --gm-blue: #8ab4f8;
+    --gm-blue-soft: rgba(138, 180, 248, 0.16);
+    --gm-blue-text: #8ab4f8;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--gm-ink);
+    background: var(--gm-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Hide scrollbars cleanly for Google Maps horizontal chip strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Google Maps authentic Map Markers */
+.gm-pin-origin {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 4px solid #1a73e8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.gm-pin-dest {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+  cursor: pointer;
+}
+
+.gm-marker-chot {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: #d93025;
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(217, 48, 37, 0.45);
+  transition: transform 0.15s ease;
+}
+.gm-marker-chot:hover {
+  transform: scale(1.12);
+}
+
+.gm-marker-pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--gm-bg);
+  color: var(--gm-ink);
+  border: 1px solid var(--gm-border);
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.3), 0 2px 6px rgba(60, 64, 67, 0.15);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.gm-marker-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(60, 64, 67, 0.35);
+}
+.gm-marker-pill.is-landmark {
+  color: #1967d2;
+  border-color: rgba(26, 115, 232, 0.35);
+}
+[data-theme='dark'] .gm-marker-pill.is-landmark {
+  color: #8ab4f8;
+}
+.gm-marker-pill.is-market {
+  color: #b06000;
+  border-color: rgba(227, 116, 0, 0.4);
+}
+[data-theme='dark'] .gm-marker-pill.is-market {
+  color: #fdd663;
+}
+.gm-marker-pill.is-open {
+  color: #137333;
+  border-color: rgba(19, 115, 51, 0.35);
+}
+[data-theme='dark'] .gm-marker-pill.is-open {
+  color: #81c995;
+}
+.gm-marker-pill.is-closed {
+  background: #d93025;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+.gm-marker-pill.is-sluice,
+[data-theme='dark'] .gm-marker-pill.is-sluice {
+  padding: 7px 15px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ef4444, #b91c1c) padding-box,
+    repeating-linear-gradient(-45deg, #ef4444 0 8px, #ffffff 8px 16px) border-box;
+  border: 4px solid transparent;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.92);
+}
+.gm-marker-pill.is-sluice.is-closed,
+[data-theme='dark'] .gm-marker-pill.is-sluice.is-closed {
+  background: linear-gradient(135deg, #dc2626, #7f1d1d) padding-box,
+    repeating-linear-gradient(-45deg, #ff1e1e 0 7px, #ffffff 7px 14px) border-box;
+  border-color: transparent;
+  transform: scale(1.08);
+  box-shadow: 0 5px 18px rgba(220, 38, 38, 0.72), 0 0 0 2.5px rgba(255, 255, 255, 0.95);
+}
+
+/* Clean MapLibre attribution & scale styling matching Google Maps bottom-right */
+.maplibregl-ctrl-scale {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #3c4043 !important;
+  border-color: #5f6368 !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  padding: 0 5px !important;
+  margin-right: 12px !important;
+}
+[data-theme='dark'] .maplibregl-ctrl-scale {
+  background: rgba(32, 33, 36, 0.85) !important;
+  color: #e8eaed !important;
+  border-color: #9aa0a6 !important;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #5f6368 !important;
+}
+[data-theme='dark'] .maplibregl-ctrl-attrib {
+  background: rgba(32, 33, 36, 0.78) !important;
+  color: #9aa0a6 !important;
+}
+[data-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: #8ab4f8 !important;
+}
