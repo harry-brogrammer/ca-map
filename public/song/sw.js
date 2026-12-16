@@ -1,7 +1,7 @@
 // caMap service worker: app shell + vendor + style + glyphs offline.
 // .pmtiles are NOT handled here: whole packages live in the "camap-pmtiles-v1" cache and are
 // read by the page's CachedSource (js/tilecache.js); Range requests go straight to the network.
-const VERSION = "v3-s20261216T10224";
+const VERSION = "v3-s20261216T11102";
 // Everything is relative to the service worker's own folder, so the same file works at "/" (local
 // server) and under any sub-path (static build on GitHub Pages, e.g. /ca-map/song/).
 const BASE = new URL("./", self.location.href);

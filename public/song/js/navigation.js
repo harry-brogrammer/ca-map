@@ -14,6 +14,7 @@ import { speak, stopSpeaking, voiceStatus } from "./voice.js";
 import * as mv from "./mapview.js";
 
 let nav = null;
+let navHistory = false; // a history entry was pushed for the current navigation
 
 export function isNavigating() { return !!nav; }
 
@@ -22,7 +23,7 @@ export function isNavigating() { return !!nav; }
  *         onExit(), saveSettings() }
  */
 export function startNavigation(opts) {
-  if (nav) stopNavigation();
+  if (nav) stopNavigation({ keepHistory: true });
   const { model } = opts;
   if (!model || !model.line) { toast("Chưa có tuyến để dẫn đường."); return; }
   nav = {
@@ -39,6 +40,9 @@ export function startNavigation(opts) {
     wakeLock: null,
   };
   document.body.classList.add("navigating");
+  if (!navHistory) {
+    try { history.pushState({ camapNav: true }, ""); navHistory = true; } catch { /* ignore */ }
+  }
   $("#nav-top").hidden = false;
   $("#nav-bottom").hidden = false;
   $("#sim-ctrls").hidden = !opts.simulate;
@@ -63,7 +67,7 @@ export function startNavigation(opts) {
   requestWakeLock();
 }
 
-export function stopNavigation() {
+export function stopNavigation(opts) {
   if (!nav) return;
   if (nav.watchId != null) navigator.geolocation.clearWatch(nav.watchId);
   if (nav.sim) clearInterval(nav.sim.timer);
@@ -71,6 +75,7 @@ export function stopNavigation() {
   stopSpeaking();
   const onExit = nav.onExit;
   nav = null;
+  if (navHistory && !(opts && opts.keepHistory)) { navHistory = false; try { history.back(); } catch { /* ignore */ } }
   document.body.classList.remove("navigating");
   $("#nav-top").hidden = true;
   $("#nav-top").classList.remove("offroute");
@@ -145,6 +150,10 @@ function setBanner(it, dist, units, next) {
 
 export function bindNavControls() {
   $("#nav-stop").addEventListener("click", stopNavigation);
+  $("#nav-exit-top").addEventListener("click", stopNavigation);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav) stopNavigation(); });
+  // Phone "Back" button / gesture leaves navigation instead of the page.
+  window.addEventListener("popstate", () => { if (nav) { navHistory = false; stopNavigation(); } });
   $("#nav-voice").addEventListener("click", () => {
     if (!nav) return;
     nav.settings.voice = !nav.settings.voice;

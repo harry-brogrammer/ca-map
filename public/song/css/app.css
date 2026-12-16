@@ -64,7 +64,7 @@ body.night {
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg);
+html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--fg);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   line-height: 1.4; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 button, input, select { font: inherit; color: inherit; }
@@ -441,7 +441,7 @@ body.night .official { background: #10335c; color: #cfe3ff; }
 .disclaimer-box { border-left: 4px solid var(--accent); background: var(--surface); padding: 10px 12px; border-radius: 0 12px 12px 0; font-size: .9rem; margin: 0; }
 
 /* ---------- navigation mode ---------- */
-#nav-top { position: absolute; z-index: 9; top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px;
+#nav-top { position: fixed; z-index: 9; top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px;
   border-radius: 20px; box-shadow: var(--sh-2); overflow: hidden; color: #fff; }
 .nav-main { background: var(--nav); display: flex; gap: 14px; align-items: center; padding: 14px 16px; }
 .nav-ico { width: 72px; height: 72px; flex: none; color: #fff; }
@@ -458,7 +458,7 @@ body.night .official { background: #10335c; color: #cfe3ff; }
 .nav-then #nav-then { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #nav-top.offroute .nav-main { background: var(--block); }
 #nav-top.offroute .nav-then { background: #8e1c1c; }
-#nav-bottom { position: absolute; z-index: 9; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: var(--r-lg) var(--r-lg) 0 0;
+#nav-bottom { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: var(--r-lg) var(--r-lg) 0 0;
   padding: 14px 14px calc(12px + env(safe-area-inset-bottom)); box-shadow: var(--sh-3); }
 .nav-stats { display: flex; align-items: center; gap: 14px; }
 .nav-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -467,8 +467,27 @@ body.night .official { background: #10335c; color: #cfe3ff; }
 .nav-sum > span b { color: var(--fg); font-weight: 800; }
 #nav-speed { display: block; font-size: .85rem; font-weight: 600; }
 #nav-speed:empty { display: none; }
-.nav-stats .stop { width: 56px; height: 56px; background: var(--block); color: #fff; box-shadow: none; }
-.nav-stats .stop i[data-icon] { width: 26px; height: 26px; }
+.nav-stats .stop { flex: none; min-width: 64px; height: 64px; padding: 0 10px; border: 0; border-radius: 18px; background: var(--block); color: #fff;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-weight: 800; font-size: .9rem; cursor: pointer; }
+.nav-stats .stop i[data-icon] { width: 24px; height: 24px; }
+/* second, always-reachable exit on the top banner (bottom bar can sit under a phone's browser toolbar) */
+#nav-top { padding-right: 0; }
+.nav-exit { position: absolute; z-index: 2; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px 0 8px;
+  border: 0; border-radius: 999px; background: rgba(0,0,0,.28); color: #fff; font-weight: 800; font-size: .95rem; cursor: pointer; }
+.nav-exit i[data-icon] { width: 20px; height: 20px; }
+.nav-main { padding-right: 96px; }
+/* short screens (landscape phones): compact bars so the map stays visible */
+@media (max-height: 520px) {
+  .nav-ico { width: 48px; height: 48px; }
+  .nav-dist { font-size: 1.7rem; }
+  .nav-text { font-size: 1.05rem; }
+  .nav-then { display: none !important; }
+  .nav-main { padding-top: 8px; padding-bottom: 8px; }
+  #nav-bottom { padding-top: 8px; }
+  .nav-sum > b { font-size: 1.4rem; }
+  #nav-speed { display: none; }
+  .nav-ctrls { flex-wrap: nowrap; overflow-x: auto; margin-top: 6px; }
+}
 .nav-ctrls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
 .nav-ctrls #sim-ctrls { display: contents; }
 .chip-btn { min-height: 44px; border-radius: 999px; border: 0; background: var(--surface); padding: 0 14px 0 10px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .92rem; }
