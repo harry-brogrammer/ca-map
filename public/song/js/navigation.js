@@ -2,12 +2,14 @@
 // off-route and re-route from the current position.
 /* global maplibregl */
 
-import { $, toast } from "./ui.js";
+import { $, toast, fillIcons } from "./ui.js";
 import { bearing, haversine, pointAlong, sliceLine } from "./geo.js";
 import {
   RouteProgress, OffRouteDetector, nextInstructionIndex, dueStage, markStage, announcementText,
 } from "./nav.js";
-import { fmtDistance, fmtSpeed, firstSentence, toVnInputValue } from "./format.js";
+import { fmtDistance, fmtSpeed, fmtDuration, toVnInputValue } from "./format.js";
+import { shortText, stepIcon } from "./steps.js";
+import { maneuverSvg } from "./icons.js";
 import { speak, stopSpeaking, voiceStatus } from "./voice.js";
 import * as mv from "./mapview.js";
 
@@ -46,11 +48,13 @@ export function startNavigation(opts) {
 
   const map = mv.getMap();
   mv.updatePadding();
-  map.easeTo({ zoom: Math.max(map.getZoom(), 14), center: model.line.coords[0], duration: 600 });
+  map.jumpTo({ zoom: Math.max(map.getZoom(), 14), center: model.line.coords[0] });
 
   const first = model.instructions.find((i) => i.kind === "depart");
   const vs = voiceStatus();
-  const intro = (opts.simulate ? "Bắt đầu mô phỏng dẫn đường. " : "Bắt đầu dẫn đường. ") + (first ? firstSentence(first.text) : "");
+  const intro = (opts.simulate ? "Bắt đầu chạy thử. " : "Bắt đầu dẫn đường. ") +
+    (first ? shortText(first, { withDistance: true, units: opts.settings.units }) + "." : "");
+  setBanner(first || model.instructions[0], null, opts.settings.units);
   say(intro);
   if (opts.settings.voice && vs !== "voice") toast("Máy không có giọng đọc tiếng Việt: chỉ hiện chữ trên màn hình.", 5000);
 
@@ -71,6 +75,7 @@ export function stopNavigation() {
   $("#nav-top").hidden = true;
   $("#nav-top").classList.remove("offroute");
   $("#nav-bottom").hidden = true;
+  $("#btn-recenter").hidden = true;
   mv.setUserPosition(null);
   mv.setTravelled(null);
   const map = mv.getMap();
@@ -83,10 +88,15 @@ export function stopNavigation() {
 export function recenter() {
   if (!nav) return false;
   nav.follow = true;
+  $("#btn-recenter").hidden = true;
   if (nav.lastFix) camera(nav.lastFix.lonlat, nav.lastFix.heading, 400);
   return true;
 }
-export function userPanned() { if (nav) nav.follow = false; }
+export function userPanned() {
+  if (!nav) return;
+  nav.follow = false;
+  $("#btn-recenter").hidden = false;
+}
 
 async function requestWakeLock() {
   try {
@@ -100,8 +110,37 @@ function say(text) {
 }
 
 function syncButtons() {
-  $("#nav-voice").classList.toggle("on", !!nav.settings.voice);
+  const v = $("#nav-voice");
+  v.classList.toggle("on", !!nav.settings.voice);
+  v.innerHTML = `<i data-icon="${nav.settings.voice ? "sound" : "mute"}"></i><span>${nav.settings.voice ? "Giọng nói" : "Đã tắt tiếng"}</span>`;
+  fillIcons(v);
   $("#nav-heading").classList.toggle("on", !!nav.settings.headingUp);
+}
+
+/** Banner: huge maneuver icon + distance + one short line; next-step preview below. */
+function setBanner(it, dist, units, next) {
+  if (!it) return;
+  const key = it.icon || stepIcon(it);
+  const ico = $("#nav-ico");
+  if (ico.dataset.k !== key) { ico.innerHTML = maneuverSvg(key); ico.dataset.k = key; }
+  if (dist != null) {
+    const d = fmtDistance(dist, units).split(" ");
+    $("#nav-dist").textContent = d[0];
+    $("#nav-dist-unit").textContent = d.slice(1).join(" ");
+  } else {
+    $("#nav-dist").textContent = "";
+    $("#nav-dist-unit").textContent = "";
+  }
+  $("#nav-text").textContent = it.short || shortText(it);
+  const row = $("#nav-then-row");
+  if (next === undefined) return;
+  row.hidden = !next;
+  if (next) {
+    const nk = next.icon || stepIcon(next);
+    const ni = $("#nav-then-ico");
+    if (ni.dataset.k !== nk) { ni.innerHTML = maneuverSvg(nk); ni.dataset.k = nk; }
+    $("#nav-then").textContent = next.short || shortText(next);
+  }
 }
 
 export function bindNavControls() {
@@ -130,12 +169,12 @@ export function bindNavControls() {
   $("#sim-pause").addEventListener("click", (e) => {
     if (!nav || !nav.sim) return;
     nav.sim.paused = !nav.sim.paused;
-    e.target.textContent = nav.sim.paused ? "Chạy tiếp" : "Tạm dừng";
+    e.currentTarget.textContent = nav.sim.paused ? "Chạy tiếp" : "Tạm dừng";
   });
   $("#sim-off").addEventListener("click", () => {
     if (!nav || !nav.sim) return;
     nav.sim.offTicks = 8; // push the fake boat ~150 m off the route for a few fixes
-    toast("Mô phỏng: đẩy ghe lệch khỏi tuyến…");
+    toast("Chạy thử: đẩy ghe lệch khỏi tuyến…");
   });
 }
 
@@ -144,7 +183,7 @@ export function bindNavControls() {
 
 function startGps() {
   if (!("geolocation" in navigator)) {
-    toast("Thiết bị không hỗ trợ định vị. Dùng “Mô phỏng” để thử.", 6000);
+    toast("Thiết bị không hỗ trợ định vị. Dùng “Chạy thử” để xem trước.", 6000);
     return;
   }
   nav.watchId = navigator.geolocation.watchPosition(
@@ -160,7 +199,7 @@ function startGps() {
     },
     (err) => {
       const msg = err.code === 1 ? "Bạn chưa cho phép truy cập vị trí." : "Không lấy được vị trí GPS.";
-      toast(msg + " Có thể dùng “Mô phỏng” để thử tuyến.", 6000);
+      toast(msg + " Có thể dùng “Chạy thử” để xem trước tuyến.", 6000);
     },
     { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 },
   );
@@ -233,27 +272,29 @@ function onFix(fix) {
       markStage(done, stage);
       say(announcementText(it, stage, dist, units));
     }
-    const d = fmtDistance(dist, units).split(" ");
-    $("#nav-dist").firstChild.nodeValue = d[0];
-    $("#nav-dist-unit").textContent = d.slice(1).join(" ");
-    if (!nav.rerouting) $("#nav-text").textContent = r.dist > 80 ? `Lệch tuyến ${fmtDistance(r.dist, units)} – quay lại tuyến màu tím.` : it.text;
-    const nxt = instrs[i + 1];
-    $("#nav-then").textContent = nxt ? "Sau đó: " + firstSentence(nxt.text) : "";
+    if (!nav.rerouting && !nav.arrived) {
+      if (r.dist > 80) {
+        setBanner({ kind: "warn", icon: "uturn-left", short: `Lệch tuyến ${fmtDistance(r.dist, units)} – quay lại đường tím` }, dist, units, it);
+      } else {
+        setBanner(it, dist, units, instrs[i + 1] || null);
+      }
+    }
   }
-  // footer
+  // footer: ETA · time left · km left (time left from the remaining distance at vessel speed)
+  const leftS = r.remaining / ((nav.speedKmh || 10) / 3.6);
   $("#nav-remain").textContent = fmtDistance(r.remaining, units);
-  const etaMs = Date.now() + (r.remaining / ((nav.speedKmh || 10) / 3.6)) * 1000;
-  $("#nav-eta").textContent = toVnInputValue(new Date(etaMs)).slice(11, 16);
-  $("#nav-speed").textContent = fix.speedKmh != null ? fmtSpeed(fix.speedKmh, units) + (fix.simMult > 1 ? ` ×${fix.simMult}` : "") : "–";
+  $("#nav-left").textContent = fmtDuration(leftS / 60);
+  $("#nav-eta").textContent = toVnInputValue(new Date(Date.now() + leftS * 1000)).slice(11, 16);
+  $("#nav-speed").textContent = fix.speedKmh != null ? "đang chạy " + fmtSpeed(fix.speedKmh, units) + (fix.simMult > 1 ? ` (chạy thử ×${fix.simMult})` : "") : "";
   // banner height changes with the text: keep the boat clear of it
   if (!nav.padTick || ++nav.padTick % 10 === 0) { nav.padTick = nav.padTick || 1; mv.updatePadding(); }
 
   if (!nav.arrived && r.remaining < 25) {
     nav.arrived = true;
-    $("#nav-text").textContent = "Đã đến điểm đích.";
+    setBanner({ kind: "arrive", icon: "arrive", short: "Đã tới nơi" }, null, units, null);
     const arrive = instrs.findIndex((x) => x.kind === "arrive");
     const done = nav.announced.get(arrive);
-    if (!done || !done.has("now")) say("Đã đến điểm đích.");
+    if (!done || !done.has("now")) say("Đã tới nơi.");
     if (nav.sim) clearInterval(nav.sim.timer);
   }
 }
@@ -269,15 +310,15 @@ async function reroute(lonlat) {
   nav.rerouting = true;
   const top = $("#nav-top");
   top.classList.add("offroute");
-  $("#nav-text").textContent = "Lệch tuyến – đang tìm đường lại…";
-  say("Bạn đã lệch tuyến. Đang tìm đường lại.");
+  setBanner({ kind: "warn", icon: "uturn-left", short: "Lệch tuyến – đang tìm đường lại…" }, null, nav.settings.units, null);
+  say("Ghe đã lệch tuyến. Đang tìm đường lại.");
   let model = null;
   try {
     model = await nav.reroute(lonlat);
   } catch (e) {
     if (!nav) return;
-    $("#nav-text").textContent = "Lệch tuyến – không tìm lại được đường: " + (e.message || "");
-    say("Không tìm lại được đường. Hãy quay lại tuyến cũ.");
+    $("#nav-text").textContent = "Không tìm lại được đường: " + (e.message || "");
+    say("Không tìm lại được đường. Quay lại tuyến cũ.");
   }
   if (!nav) return;
   if (model && model.ok && model.line) {
@@ -287,10 +328,10 @@ async function reroute(lonlat) {
     const r = nav.progress.update(lonlat);
     if (nav.sim) { nav.sim.along = r.along; nav.sim.offTicks = 0; }
     top.classList.remove("offroute");
-    $("#nav-text").textContent = "Đã tìm đường mới.";
-    say("Đã tìm đường mới.");
+    $("#nav-text").textContent = "Đã có đường mới";
+    say("Đã có đường mới.");
   } else if (model && !model.ok) {
-    $("#nav-text").textContent = "Không có tuyến mới từ vị trí này. Hãy quay lại tuyến cũ.";
+    $("#nav-text").textContent = "Không có tuyến mới từ đây – quay lại tuyến cũ";
     if (nav.sim) nav.sim.offTicks = 0;
   }
   nav.detector.reset();

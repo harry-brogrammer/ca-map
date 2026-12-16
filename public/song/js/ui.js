@@ -1,4 +1,5 @@
 // Small DOM helpers shared by the UI modules.
+import { uiSvg } from "./icons.js";
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -50,3 +51,13 @@ export function debounce(fn, ms) {
 }
 
 export function isMobile() { return window.matchMedia("(max-width: 759px)").matches; }
+
+/** Fill every <i data-icon="name"> under root with its inline SVG (icons.js, one drawing style). */
+export function fillIcons(root = document) {
+  for (const el of root.querySelectorAll("i[data-icon]")) {
+    if (el.firstElementChild) continue;
+    const k = el.dataset.icon;
+    el.innerHTML = uiSvg(k);
+    el.setAttribute("aria-hidden", "true");
+  }
+}

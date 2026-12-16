@@ -1,6 +1,7 @@
 // Sheets: layers, offline packages, settings, official data lists.
 
-import { $, openSheet, toast } from "./ui.js";
+import { $, openSheet, toast, fillIcons } from "./ui.js";
+import { uiSvg } from "./icons.js";
 import { esc, numVi, gateState, GATE_STATE, HEADROOM_COLORS } from "./format.js";
 import { api } from "./api.js";
 import * as mv from "./mapview.js";
@@ -12,13 +13,13 @@ import { clearLastRoute } from "./store.js";
 // layers
 
 const LAYERS = [
-  { key: "bridges", title: "Cầu", sub: "Tĩnh không ước tính của cầu (màu = độ tin cậy). Cầu trên tuyến: màu theo độ dư tĩnh không.",
+  { key: "bridges", icon: "bridge", title: "Cầu", sub: "Tĩnh không ước tính; màu theo độ tin cậy của số liệu.",
     legend: [["#1b7a2e", "đã kiểm chứng"], ["#43a047", "chính thức"], ["#f2a900", "ước tính"], ["#ef6c00", "mặc định"], ["#9e9e9e", "chưa có"]] },
-  { key: "gates", title: "Cống, âu thuyền", sub: "Trạng thái hiện tại (ước tính theo quy tắc vận hành và thông báo).",
+  { key: "gates", icon: "gate", title: "Cống, âu thuyền", sub: "Đóng hay mở lúc này (ước tính theo lịch vận hành, thông báo).",
     legend: Object.values(GATE_STATE).map((s) => [s.color, s.text]) },
-  { key: "ferry", title: "Bến phà", sub: "Tuyến phà và bến phà, bến đò." },
-  { key: "levels", title: "Mực nước", sub: "Số liệu chính thức của cơ quan KTTV: mực nước đã đo và bản tin dự báo, kèm nguồn và giờ phát hành.", official: true },
-  { key: "salinity", title: "Độ mặn", sub: "Số liệu chính thức của cơ quan KTTV: bản tin dự báo độ mặn lớn nhất theo kỳ.", official: true,
+  { key: "ferry", icon: "ferry", title: "Bến phà, bến đò", sub: "Tuyến phà và bến phà, bến đò." },
+  { key: "levels", icon: "level", title: "Mực nước", sub: "Mực nước đã đo và bản tin dự báo, kèm nguồn và giờ phát hành.", official: true },
+  { key: "salinity", icon: "salt", title: "Độ mặn", sub: "Bản tin dự báo độ mặn lớn nhất theo kỳ, kèm nguồn.", official: true,
     legend: [["#1b8a3a", "< 1 ‰"], ["#e0a100", "1–4 ‰"], ["#d32f2f", "≥ 4 ‰"]] },
 ];
 
@@ -62,15 +63,17 @@ export function refreshLiveLayers(settings) {
 
 export function openLayers(settings, save) {
   const body = $("#layers-body");
-  body.innerHTML = LAYERS.map((l) => `
-    <label class="toggle"><input type="checkbox" data-layer="${l.key}" ${settings.layers[l.key] ? "checked" : ""}>
+  body.innerHTML = `<div>` + LAYERS.map((l) => `
+    <label class="toggle">
+      <span class="lyr">${uiSvg(l.icon)}</span>
       <span class="txt"><b>${esc(l.title)}</b>${l.official ? '<span class="official">Số liệu chính thức của cơ quan KTTV</span>' : ""}
-      <span class="small muted" style="display:block">${esc(l.sub)}</span>
+      <span class="sub-t">${esc(l.sub)}</span>
       ${l.legend ? `<span class="legend">${l.legend.map(([c, t]) => `<span><span class="sw" style="background:${c}"></span>${esc(t)}</span>`).join("")}</span>` : ""}
+      ${l.official ? `<button class="btn small outline" type="button" data-list="${l.key}" style="margin-top:8px">Xem danh sách trạm</button>` : ""}
       </span>
-      ${l.official ? `<button class="btn small" data-list="${l.key}">Danh sách</button>` : ""}
-    </label>`).join("") +
-    `<p class="small muted">Cầu trên tuyến đã tìm: <span class="sw" style="background:${HEADROOM_COLORS.ok}"></span>dư ≥ 1 m
+      <input type="checkbox" data-layer="${l.key}" ${settings.layers[l.key] ? "checked" : ""} aria-label="${esc(l.title)}">
+    </label>`).join("") + `</div>` +
+    `<p class="hint">Cầu trên tuyến đã tìm: <span class="sw" style="background:${HEADROOM_COLORS.ok}"></span>dư ≥ 1 m
      <span class="sw" style="background:${HEADROOM_COLORS.tight}"></span>sát &lt; 1 m <span class="sw" style="background:${HEADROOM_COLORS.block}"></span>không qua được.</p>`;
   body.onchange = (e) => {
     const cb = e.target.closest("[data-layer]");
@@ -150,7 +153,7 @@ async function renderOffline(meta) {
     est = `Đã dùng ${mb(e.usage)} / còn trống khoảng ${mb(e.quota - e.usage)}.`;
   } catch { /* ignore */ }
   body.innerHTML = `
-    <p class="note">Tải trước gói bản đồ khi còn sóng để xem bản đồ khi mất sóng trên sông.
+    <p class="note">Tải trước khi còn sóng để ra sông vẫn xem được bản đồ.
       ${routingNote}</p>
     ${pkgs.length ? "" : `<p class="note warn">Chưa có danh sách gói (cần kết nối máy chủ lần đầu).</p>`}
     ${pkgs.map((p) => {
@@ -159,13 +162,13 @@ async function renderOffline(meta) {
       const d = downloading.get(url);
       return `<div class="pkg" data-url="${esc(url)}">
         <div class="top"><div><b>${esc(p.name || p.id)}</b><div class="small muted">${mb(p.bytes)}${h ? ` · đã tải${h.downloadedAt ? " " + esc(new Date(h.downloadedAt).toLocaleDateString("vi-VN")) : ""}` : ""}</div></div>
-        ${d ? `<button class="btn small" data-cancel>Hủy</button>`
-          : h ? `<button class="btn small" data-del>Xóa</button>` : `<button class="btn primary small" data-dl data-bytes="${p.bytes || 0}">Tải</button>`}
+        ${d ? `<button class="btn small outline" type="button" data-cancel>Hủy</button>`
+          : h ? `<button class="btn small outline" type="button" data-del>Xóa</button>` : `<button class="btn primary small" type="button" data-dl data-bytes="${p.bytes || 0}">${uiSvg("download")} Tải</button>`}
         </div>
         ${d ? `<progress max="${d.total || 1}" value="${d.loaded}"></progress><div class="small muted" data-pct>${pct(d)}</div>` : ""}
       </div>`;
     }).join("")}
-    <p class="small muted">${esc(est)} Gói “Tổng quan” (nhỏ) được tải kèm tự động.</p>`;
+    <p class="hint">${esc(est)} Gói “Tổng quan” (nhỏ) được tải kèm tự động.</p>`;
   body.onclick = async (e) => {
     const box = e.target.closest(".pkg");
     if (!box) return;
@@ -229,7 +232,7 @@ export function openSettings(settings, save, meta, { onChange }) {
   const vs = voiceStatus();
   const margin = settings.safety_margin_m ?? meta?.safety_margin_m ?? 0.5;
   body.innerHTML = `
-    <div class="field"><span class="lbl">Đơn vị khoảng cách</span>
+    <div class="field"><span class="lbl">Đơn vị đường dài</span>
       <div class="seg" data-set="units">
         <button data-v="metric" class="${settings.units === "metric" ? "on" : ""}">km / m</button>
         <button data-v="nautical" class="${settings.units === "nautical" ? "on" : ""}">Hải lý</button></div></div>
@@ -238,21 +241,25 @@ export function openSettings(settings, save, meta, { onChange }) {
         <button data-v="auto" class="${settings.night === "auto" ? "on" : ""}">Tự động<small>18:00–6:00</small></button>
         <button data-v="on" class="${settings.night === "on" ? "on" : ""}">Bật</button>
         <button data-v="off" class="${settings.night === "off" ? "on" : ""}">Tắt</button></div></div>
-    <label class="toggle"><input type="checkbox" data-check="voice" ${settings.voice ? "checked" : ""}>
-      <span class="txt"><b>Giọng nói dẫn đường</b><span class="small muted">${vs === "voice" ? "Giọng: " + esc(voiceName()) : vs === "text-only" ? "Máy chưa có giọng tiếng Việt – chỉ hiện chữ. (Cài giọng Tiếng Việt trong cài đặt hệ thống để nghe.)" : "Trình duyệt không hỗ trợ giọng nói."}</span></span>
-      <button class="btn small" data-test-voice ${vs === "voice" ? "" : "disabled"}>Nghe thử</button></label>
-    <label class="toggle"><input type="checkbox" data-check="headingUp" ${settings.headingUp ? "checked" : ""}>
-      <span class="txt"><b>Bản đồ xoay theo hướng đi</b><span class="small muted">Khi dẫn đường</span></span></label>
-    <div class="field"><label for="set-margin">Biên an toàn tĩnh không (m)</label>
-      <input id="set-margin" type="number" step="0.1" min="0" max="3" value="${margin}">
-      <span class="small muted">Cộng thêm vào chiều cao tĩnh không cần của phương tiện khi kiểm tra cầu. Mặc định ${numVi(meta?.safety_margin_m ?? 0.5, 1)} m.</span></div>
-    <div class="field"><label for="set-sim">Tốc độ mô phỏng (lần tốc độ phương tiện)</label>
+    <div>
+    <label class="toggle"><span class="lyr">${uiSvg("sound")}</span>
+      <span class="txt"><b>Giọng nói dẫn đường</b><span class="sub-t">${vs === "voice" ? "Giọng: " + esc(voiceName()) : vs === "text-only" ? "Máy chưa có giọng tiếng Việt – chỉ hiện chữ. (Cài giọng Tiếng Việt trong cài đặt máy để nghe.)" : "Trình duyệt không hỗ trợ giọng nói."}</span>
+      <button class="btn small outline" type="button" data-test-voice style="margin-top:8px" ${vs === "voice" ? "" : "disabled"}>Nghe thử</button></span>
+      <input type="checkbox" data-check="voice" ${settings.voice ? "checked" : ""} aria-label="Giọng nói dẫn đường"></label>
+    <label class="toggle"><span class="lyr">${uiSvg("heading")}</span>
+      <span class="txt"><b>Bản đồ xoay theo hướng đi</b><span class="sub-t">Khi dẫn đường</span></span>
+      <input type="checkbox" data-check="headingUp" ${settings.headingUp ? "checked" : ""} aria-label="Bản đồ xoay theo hướng đi"></label>
+    </div>
+    <div class="field"><label for="set-margin">Chừa thêm khi qua cầu (m)</label>
+      <input id="set-margin" type="number" inputmode="decimal" step="0.1" min="0" max="3" value="${margin}">
+      <small>Biên an toàn cộng vào chiều cao ghe khi xét cầu. Mặc định ${numVi(meta?.safety_margin_m ?? 0.5, 1)} m.</small></div>
+    <div class="field"><label for="set-sim">Tốc độ chạy thử (lần tốc độ ghe)</label>
       <select id="set-sim">${[1, 5, 20, 60, 200].map((m) => `<option value="${m}" ${+settings.simMult === m ? "selected" : ""}>${m}×</option>`).join("")}</select></div>
-    <div class="row"><button class="btn" data-clear-route>Xóa tuyến đã lưu</button></div>
+    <button class="btn outline" type="button" data-clear-route>Xóa tuyến đã lưu</button>
     <h3>Giới thiệu</h3>
-    <p class="small">caMap gợi ý tuyến đường thủy cho xuồng, ghe, sà lan ở Miền Tây và TP.HCM. Không cần tài khoản; mọi xử lý vị trí nằm trên máy của bạn.</p>
-    <p class="note disclaimer">${esc(meta?.disclaimer || "")}</p>
-    <p class="small muted">Bản đồ: ${esc(meta?.attribution || "© OpenStreetMap contributors (ODbL)")}. Số liệu mực nước, độ mặn: trích nguyên văn bản tin của cơ quan khí tượng thủy văn, kèm nguồn. caMap không tự dự báo mực nước.</p>`;
+    <p class="hint" style="color:var(--fg)">caMap gợi ý tuyến đường thủy cho xuồng, ghe, sà lan ở Miền Tây và TP.HCM. Không cần tài khoản; mọi xử lý vị trí nằm trên máy của bạn.</p>
+    <p class="disclaimer-box">${esc(meta?.disclaimer || "")}</p>
+    <p class="hint">Bản đồ: ${esc(meta?.attribution || "© OpenStreetMap contributors (ODbL)")}. Số liệu mực nước, độ mặn: trích nguyên văn bản tin của cơ quan khí tượng thủy văn, kèm nguồn. caMap không tự dự báo mực nước.</p>`;
   const segs = body.querySelectorAll("[data-set]");
   segs.forEach((seg) => seg.addEventListener("click", (e) => {
     const b = e.target.closest("[data-v]");
@@ -272,7 +279,7 @@ export function openSettings(settings, save, meta, { onChange }) {
   $("#set-sim").addEventListener("change", (e) => { settings.simMult = +e.target.value; save(); });
   body.querySelector("[data-test-voice]").addEventListener("click", (e) => {
     e.preventDefault();
-    speak("Còn 500 mét. Tại ngã ba sông Sài Gòn, rẽ phải vào kênh Tẻ.", true);
+    speak("Còn 500 mét, quẹo phải vô kênh Tẻ.", true);
   });
   body.querySelector("[data-clear-route]").addEventListener("click", async () => {
     await clearLastRoute(); toast("Đã xóa tuyến đã lưu."); onChange("lastRoute");

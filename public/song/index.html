@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b4fa3">
+<meta name="theme-color" content="#0a58ca">
 <meta name="description" content="caMap – dẫn đường đường sông Miền Tây và TP.HCM: tĩnh không cầu, cống ngăn triều, bản đồ ngoại tuyến.">
 <title>caMap – Đường sông Miền Tây</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,139 +17,190 @@
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-layers" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 3 2 8.5 12 14l10-5.5L12 3Zm-10 9.5L12 18l10-5.5M2 16.5 12 22l10-5.5"/></symbol>
-  <symbol id="i-locate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></g><circle cx="12" cy="12" r="2.6" fill="currentColor"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></g></symbol>
-  <symbol id="i-swap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 4v15m0 0-3.5-3.5M7 19l3.5-3.5M17 20V5m0 0-3.5 3.5M17 5l3.5 3.5"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M5 5l14 14M19 5 5 19"/></symbol>
-  <symbol id="i-boat" viewBox="0 0 24 24"><path fill="currentColor" d="M2 14h20l-3.2 5.2a2 2 0 0 1-1.7.8H6.9a2 2 0 0 1-1.7-.8L2 14Zm9-10h2v8h-2zM13 5l6 6h-6z"/></symbol>
-  <symbol id="i-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
-  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 4.5 15 12h-6z"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 19.5 15 12H9z"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
-</svg>
+<!-- Icons are filled in by js/main.js from js/icons.js (one drawing style): <i data-icon="name"></i> -->
 
 <div id="map" role="application" aria-label="Bản đồ"></div>
 
-<div id="badges" aria-live="polite">
-  <span class="badge offline" id="badge-offline" hidden>Ngoại tuyến</span>
-  <span class="badge server" id="badge-server" hidden>Mất kết nối máy chủ</span>
-  <span class="badge mock" id="badge-mock" hidden>Máy chủ giả lập</span>
-</div>
-
-<div id="fab">
-  <button class="icon-btn" id="btn-layers" title="Lớp bản đồ" aria-label="Lớp bản đồ"><svg><use href="#i-layers"/></svg></button>
-  <button class="icon-btn" id="btn-locate" title="Vị trí của tôi" aria-label="Vị trí của tôi"><svg><use href="#i-locate"/></svg></button>
-  <button class="icon-btn" id="btn-offline" title="Tải bản đồ ngoại tuyến" aria-label="Tải bản đồ ngoại tuyến"><svg><use href="#i-download"/></svg></button>
-  <button class="icon-btn" id="btn-night" title="Chế độ đêm" aria-label="Chế độ đêm"><svg><use href="#i-moon"/></svg></button>
-  <button class="icon-btn" id="btn-settings" title="Cài đặt" aria-label="Cài đặt"><svg><use href="#i-settings"/></svg></button>
-</div>
-
-<aside id="panel" aria-label="Tìm đường">
-  <button class="handle" id="panel-handle" aria-label="Thu/mở bảng"></button>
-  <div id="panel-scroll">
-    <div class="brand"><img src="icons/icon.svg" alt=""> caMap <span class="sub">đường sông Miền Tây · TP.HCM</span></div>
-    <div class="note static-notice" id="static-notice" role="note" hidden>
-      <span id="static-notice-text"></span>
-      <button class="clear" id="static-notice-close" aria-label="Đóng thông báo">×</button>
+<!-- ============ top: search ============ -->
+<div id="topbar">
+  <div id="search" class="card collapsed">
+    <div class="pill-row">
+      <button id="search-pill" class="pill" type="button" aria-label="Tìm đường: đi đâu?">
+        <i data-icon="search"></i><span class="pill-text">Đi đâu?</span><span class="pill-sub">bến, chợ, sông, kênh…</span>
+      </button>
+      <button class="round flat" id="btn-menu" type="button" aria-label="Thêm: tải bản đồ, cài đặt"><i data-icon="menu"></i></button>
     </div>
-    <section id="planner">
-      <div class="points">
+    <div class="fields">
+      <button class="round flat" id="btn-search-close" type="button" aria-label="Đóng tìm đường"><i data-icon="back"></i></button>
+      <div class="pts">
         <div class="pt" id="pt-from">
-          <span class="dot from"></span>
-          <input id="in-from" type="text" enterkeyhint="search" autocomplete="off" placeholder="Điểm đi: tìm hoặc chạm bản đồ" aria-label="Điểm đi">
-          <button class="clear" data-clear="from" aria-label="Xóa điểm đi">×</button>
-          <button class="icon-btn" id="btn-myloc" title="Dùng vị trí của tôi" aria-label="Dùng vị trí của tôi làm điểm đi" style="width:44px;height:44px;border:0"><svg><use href="#i-locate"/></svg></button>
+          <span class="dot from" aria-hidden="true"></span>
+          <input id="in-from" type="text" enterkeyhint="search" autocomplete="off" placeholder="Từ đâu?" aria-label="Điểm đi">
+          <button class="clear" type="button" data-clear="from" aria-label="Xóa điểm đi"><i data-icon="close"></i></button>
+          <button class="clear" type="button" id="btn-myloc" aria-label="Dùng vị trí của tôi làm điểm đi" title="Vị trí của tôi"><i data-icon="locate"></i></button>
         </div>
-        <button class="icon-btn" id="btn-swap" title="Đổi chiều" aria-label="Đổi điểm đi và điểm đến"><svg><use href="#i-swap"/></svg></button>
         <div class="pt" id="pt-to">
-          <span class="dot to"></span>
-          <input id="in-to" type="text" enterkeyhint="search" autocomplete="off" placeholder="Điểm đến: tìm hoặc chạm bản đồ" aria-label="Điểm đến">
-          <button class="clear" data-clear="to" aria-label="Xóa điểm đến">×</button>
+          <span class="dot to" aria-hidden="true"></span>
+          <input id="in-to" type="text" enterkeyhint="search" autocomplete="off" placeholder="Đi đâu?" aria-label="Điểm đến">
+          <button class="clear" type="button" data-clear="to" aria-label="Xóa điểm đến"><i data-icon="close"></i></button>
         </div>
       </div>
-      <ul id="search-results" role="listbox"></ul>
-      <div class="row">
-        <button class="btn chip-btn" id="btn-vessel"><span class="lbl">Phương tiện</span><span id="vessel-summary">–</span></button>
+      <button class="round flat" id="btn-swap" type="button" aria-label="Đổi chiều đi và đến" title="Đổi chiều"><i data-icon="swap"></i></button>
+    </div>
+    <ul id="search-results" role="listbox" aria-label="Kết quả tìm"></ul>
+  </div>
+  <div id="badges" aria-live="polite">
+    <span class="badge offline" id="badge-offline" hidden>Ngoại tuyến</span>
+    <span class="badge server" id="badge-server" hidden>Mất kết nối máy chủ</span>
+    <span class="badge mock" id="badge-mock" hidden>Máy chủ giả lập</span>
+  </div>
+</div>
+
+<!-- ============ floating buttons ============ -->
+<div id="fab">
+  <button class="round" id="btn-layers" type="button" title="Lớp bản đồ" aria-label="Lớp bản đồ"><i data-icon="layers"></i></button>
+  <button class="round" id="btn-night" type="button" title="Chế độ đêm" aria-label="Chế độ đêm"><i data-icon="moon"></i></button>
+  <button class="round" id="btn-compass" type="button" title="Quay về hướng bắc" aria-label="Quay bản đồ về hướng bắc"><i data-icon="compass"></i></button>
+</div>
+<button class="round big" id="btn-locate" type="button" title="Vị trí của tôi" aria-label="Vị trí của tôi"><i data-icon="locate"></i></button>
+<button class="recenter" id="btn-recenter" type="button" hidden><i data-icon="go"></i> Về giữa</button>
+
+<!-- ============ side panel (desktop) / bottom sheet (mobile) ============ -->
+<aside id="panel" aria-label="Tìm đường" class="peek">
+  <div class="handle" id="panel-handle" role="button" tabindex="0" aria-label="Kéo lên/xuống để mở rộng hoặc thu gọn"></div>
+  <div id="panel-scroll">
+    <div class="notice" id="static-notice" role="note" hidden>
+      <i data-icon="info"></i>
+      <span id="static-notice-text"></span>
+      <button class="clear" type="button" id="static-notice-close" aria-label="Đóng thông báo"><i data-icon="close"></i></button>
+    </div>
+    <section id="planner" data-peek>
+      <div class="opts">
+        <button class="opt" id="btn-vessel" type="button" aria-label="Chọn ghe, xuồng">
+          <span class="opt-ill" id="vessel-ill"></span>
+          <span class="opt-txt"><b id="vessel-summary">–</b><span class="lbl" id="vessel-sub">Ghe của bạn</span></span>
+        </button>
+        <button class="opt" id="btn-depart" type="button" aria-label="Chọn giờ đi">
+          <span class="opt-ico"><i data-icon="clock"></i></span>
+          <span class="opt-txt"><b id="depart-summary">Bây giờ</b><span class="lbl">giờ đi</span></span>
+        </button>
       </div>
-      <div class="row">
-        <div class="depart">
-          <input type="datetime-local" id="in-depart" aria-label="Giờ xuất phát (giờ Việt Nam)">
-          <button class="btn" id="btn-now">Bây giờ</button>
-        </div>
-      </div>
-      <div class="row"><button class="btn primary big" id="btn-route">Tìm đường</button></div>
-      <p class="note warn small" id="offline-route-note" hidden>Đang ngoại tuyến: tìm đường cần kết nối tới máy chủ caMap. Bản đồ đã tải và tuyến đã lưu vẫn xem được.</p>
-      <div class="row" id="row-last-route" hidden><button class="btn" id="btn-last-route">Xem tuyến đã lưu</button></div>
+      <button class="btn primary big" id="btn-route" type="button"><i data-icon="route"></i> Tìm đường</button>
+      <p class="hint" id="route-hint">Chọn nơi đến ở ô “Đi đâu?” phía trên, hoặc chạm giữ trên bản đồ.</p>
+      <p class="note warn" id="offline-route-note" hidden></p>
     </section>
     <section id="result" aria-live="polite"></section>
+    <nav class="links" id="panel-links">
+      <button class="link" type="button" id="btn-last-route" hidden><i data-icon="saved"></i> Tuyến đã lưu</button>
+      <button class="link" type="button" id="btn-offline"><i data-icon="download"></i> Tải bản đồ</button>
+      <button class="link" type="button" id="btn-settings"><i data-icon="settings"></i> Cài đặt</button>
+    </nav>
   </div>
 </aside>
 
+<!-- ============ navigation mode ============ -->
 <div id="nav-top" hidden>
-  <div class="dist" id="nav-dist">–<small id="nav-dist-unit"></small></div>
-  <div style="flex:1;min-width:0">
-    <div class="text" id="nav-text">–</div>
-    <div class="then" id="nav-then"></div>
+  <div class="nav-main">
+    <div class="nav-ico" id="nav-ico"></div>
+    <div class="nav-body">
+      <div class="nav-dist"><span id="nav-dist">–</span><small id="nav-dist-unit"></small></div>
+      <div class="nav-text" id="nav-text">–</div>
+    </div>
   </div>
+  <div class="nav-then" id="nav-then-row" hidden><span class="lbl">Sau đó</span><span class="nav-then-ico" id="nav-then-ico"></span><span id="nav-then"></span></div>
 </div>
 <div id="nav-bottom" hidden>
-  <div class="stats">
-    <div><b id="nav-remain">–</b><span>còn lại</span></div>
-    <div><b id="nav-eta">–</b><span>dự kiến đến</span></div>
-    <div><b id="nav-speed">–</b><span>tốc độ</span></div>
+  <div class="nav-stats">
+    <button class="round stop" id="nav-stop" type="button" aria-label="Kết thúc dẫn đường"><i data-icon="close"></i></button>
+    <div class="nav-sum">
+      <b id="nav-left">–</b>
+      <span><span id="nav-remain">–</span> · tới nơi <b id="nav-eta">–</b><span id="nav-speed"></span></span>
+    </div>
   </div>
-  <div class="ctrls">
-    <button class="icon-btn" id="nav-voice" title="Giọng nói" aria-label="Bật/tắt giọng nói"><svg><use href="#i-sound"/></svg></button>
-    <button class="icon-btn" id="nav-heading" title="Hướng đi lên trên" aria-label="Bản đồ xoay theo hướng đi"><svg><use href="#i-compass"/></svg></button>
-    <span id="sim-ctrls" hidden style="display:flex;gap:8px;align-items:center">
-      <select id="sim-mult" aria-label="Tốc độ mô phỏng">
+  <div class="nav-ctrls">
+    <button class="chip-btn" id="nav-voice" type="button" aria-label="Bật/tắt giọng nói"><i data-icon="sound"></i><span>Giọng nói</span></button>
+    <button class="chip-btn" id="nav-heading" type="button" aria-label="Bản đồ xoay theo hướng đi"><i data-icon="heading"></i><span>Xoay theo hướng</span></button>
+    <span id="sim-ctrls" hidden>
+      <select id="sim-mult" aria-label="Tốc độ chạy thử">
         <option value="1">1×</option><option value="5">5×</option><option value="20">20×</option>
         <option value="60">60×</option><option value="200">200×</option>
       </select>
-      <button class="btn small" id="sim-pause">Tạm dừng</button>
-      <button class="btn small" id="sim-off">Thử lệch tuyến</button>
+      <button class="chip-btn" id="sim-pause" type="button">Tạm dừng</button>
+      <button class="chip-btn" id="sim-off" type="button">Thử lệch tuyến</button>
     </span>
-    <span class="grow"></span>
-    <button class="btn danger" id="nav-stop">Kết thúc</button>
   </div>
 </div>
 
 <div id="backdrop" hidden></div>
 
+<!-- ============ sheets ============ -->
 <section class="sheet" id="sheet-vessel" role="dialog" aria-modal="true" aria-labelledby="h-vessel" hidden>
-  <header><h2 id="h-vessel">Phương tiện của bạn</h2><button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-close"/></svg></button></header>
+  <header><h2 id="h-vessel">Bạn đi ghe gì?</h2><button class="round flat" type="button" data-close aria-label="Đóng"><i data-icon="close"></i></button></header>
   <div class="body">
-    <div class="seg" id="vessel-presets"></div>
-    <div class="grid2">
-      <div class="field"><label for="v-air">Chiều cao tĩnh không cần (m)</label><input id="v-air" type="number" inputmode="decimal" step="0.1" min="0.3" max="40"></div>
-      <div class="field"><label for="v-draft">Mớn nước (m)</label><input id="v-draft" type="number" inputmode="decimal" step="0.1" min="0.1" max="10"></div>
-      <div class="field"><label for="v-beam">Bề rộng (m)</label><input id="v-beam" type="number" inputmode="decimal" step="0.1" min="0.5" max="40"></div>
-      <div class="field"><label for="v-speed">Tốc độ (km/giờ)</label><input id="v-speed" type="number" inputmode="decimal" step="1" min="1" max="60"></div>
+    <div class="boat-grid" id="vessel-presets"></div>
+    <details class="custom" id="vessel-custom">
+      <summary><i data-icon="ruler"></i> Chỉnh số đo ghe <i data-icon="down"></i></summary>
+      <div class="field"><label for="v-air">Ghe cao bao nhiêu (tính từ mặt nước)?</label>
+        <div class="stepper"><button type="button" data-step="v-air" data-d="-0.1" aria-label="Bớt">−</button><input id="v-air" type="number" inputmode="decimal" step="0.1" min="0.3" max="40"><span class="unit">m</span><button type="button" data-step="v-air" data-d="0.1" aria-label="Thêm">+</button></div>
+        <small>Từ mặt nước tới chỗ cao nhất: mui, cột, hàng chất trên ghe.</small></div>
+      <div class="field"><label for="v-draft">Ghe ăn nước sâu bao nhiêu?</label>
+        <div class="stepper"><button type="button" data-step="v-draft" data-d="-0.1" aria-label="Bớt">−</button><input id="v-draft" type="number" inputmode="decimal" step="0.1" min="0.1" max="10"><span class="unit">m</span><button type="button" data-step="v-draft" data-d="0.1" aria-label="Thêm">+</button></div>
+        <small>Mớn nước: phần ghe chìm dưới nước khi chở hàng.</small></div>
+      <div class="field"><label for="v-beam">Ghe rộng bao nhiêu?</label>
+        <div class="stepper"><button type="button" data-step="v-beam" data-d="-0.1" aria-label="Bớt">−</button><input id="v-beam" type="number" inputmode="decimal" step="0.1" min="0.5" max="40"><span class="unit">m</span><button type="button" data-step="v-beam" data-d="0.1" aria-label="Thêm">+</button></div></div>
+      <div class="field"><label for="v-speed">Chạy nhanh cỡ nào?</label>
+        <div class="stepper"><button type="button" data-step="v-speed" data-d="-1" aria-label="Bớt">−</button><input id="v-speed" type="number" inputmode="decimal" step="1" min="1" max="60"><span class="unit">km/giờ</span><button type="button" data-step="v-speed" data-d="1" aria-label="Thêm">+</button></div></div>
+    </details>
+    <p class="hint">Khi qua cầu, caMap cộng thêm <b id="v-margin">0,5 m</b> cho chắc ăn (đổi trong Cài đặt).</p>
+    <button class="btn primary big" type="button" data-close>Xong</button>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-depart" role="dialog" aria-modal="true" aria-labelledby="h-depart" hidden>
+  <header><h2 id="h-depart">Khi nào đi?</h2><button class="round flat" type="button" data-close aria-label="Đóng"><i data-icon="close"></i></button></header>
+  <div class="body">
+    <div class="quick" id="depart-quick">
+      <button class="btn" type="button" id="btn-now">Bây giờ</button>
+      <button class="btn" type="button" data-plus="30">+30 phút</button>
+      <button class="btn" type="button" data-plus="60">+1 giờ</button>
+      <button class="btn" type="button" data-plus="180">+3 giờ</button>
     </div>
-    <p class="muted small">Chiều cao tĩnh không cần = chiều cao từ mặt nước tới điểm cao nhất của ghe/tàu (kể cả hàng, mui). caMap cộng thêm biên an toàn <b id="v-margin">0,5 m</b> (đổi trong Cài đặt).</p>
-    <button class="btn primary big" data-close>Xong</button>
+    <div class="field"><label for="in-depart">Hoặc chọn ngày giờ (giờ Việt Nam)</label>
+      <input type="datetime-local" id="in-depart"></div>
+    <p class="hint">Giờ đi quyết định con nước lớn hay ròng khi qua cầu, và cống đóng hay mở.</p>
+    <button class="btn primary big" type="button" data-close>Xong</button>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-menu" role="dialog" aria-modal="true" aria-labelledby="h-menu" hidden>
+  <header><h2 id="h-menu">caMap</h2><button class="round flat" type="button" data-close aria-label="Đóng"><i data-icon="close"></i></button></header>
+  <div class="body">
+    <div class="menu">
+      <button type="button" class="menu-row" id="menu-saved"><i data-icon="saved"></i><span><b>Tuyến đã lưu</b><small>Xem lại tuyến tìm gần nhất, kể cả khi mất sóng</small></span></button>
+      <button type="button" class="menu-row" id="menu-offline"><i data-icon="download"></i><span><b>Tải bản đồ ngoại tuyến</b><small>Dùng bản đồ khi ra sông mất sóng</small></span></button>
+      <button type="button" class="menu-row" id="menu-settings"><i data-icon="settings"></i><span><b>Cài đặt</b><small>Giọng nói, đơn vị, chế độ đêm, biên an toàn</small></span></button>
+    </div>
+    <p class="hint">Đường sông Miền Tây · TP.HCM. Không cần tài khoản; vị trí của bạn chỉ xử lý trên máy.</p>
   </div>
 </section>
 
 <section class="sheet" id="sheet-layers" role="dialog" aria-modal="true" aria-labelledby="h-layers" hidden>
-  <header><h2 id="h-layers">Lớp bản đồ</h2><button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-close"/></svg></button></header>
+  <header><h2 id="h-layers">Lớp bản đồ</h2><button class="round flat" type="button" data-close aria-label="Đóng"><i data-icon="close"></i></button></header>
   <div class="body" id="layers-body"></div>
 </section>
 
 <section class="sheet" id="sheet-offline" role="dialog" aria-modal="true" aria-labelledby="h-offline" hidden>
-  <header><h2 id="h-offline">Tải bản đồ ngoại tuyến</h2><button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-close"/></svg></button></header>
+  <header><h2 id="h-offline">Tải bản đồ ngoại tuyến</h2><button class="round flat" type="button" data-close aria-label="Đóng"><i data-icon="close"></i></button></header>
   <div class="body" id="offline-body"></div>
 </section>
 
 <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="h-settings" hidden>
-  <header><h2 id="h-settings">Cài đặt</h2><button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-close"/></svg></button></header>
+  <header><h2 id="h-settings">Cài đặt</h2><button class="round flat" type="button" data-close aria-label="Đóng"><i data-icon="close"></i></button></header>
   <div class="body" id="settings-body"></div>
 </section>
 
 <section class="sheet" id="sheet-info" role="dialog" aria-modal="true" aria-labelledby="h-info" hidden>
-  <header><h2 id="h-info">Thông tin</h2><button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-close"/></svg></button></header>
+  <header><h2 id="h-info">Thông tin</h2><button class="round flat" type="button" data-close aria-label="Đóng"><i data-icon="close"></i></button></header>
   <div class="body" id="info-body"></div>
 </section>
 

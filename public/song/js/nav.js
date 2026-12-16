@@ -3,6 +3,7 @@
 
 import { buildLine, locateOnLine } from "./geo.js";
 import { firstSentence, speakDistance } from "./format.js";
+import { annotateSteps, voiceText } from "./steps.js";
 
 /** Pull the route LineString out of the router GeoJSON (kind=route). */
 export function routeCoords(geojson) {
@@ -61,7 +62,7 @@ export function buildRouteModel(resp) {
     result,
     geojson: resp && resp.geojson,
     line,
-    instructions: line ? prepareInstructions(line, result.instructions, result.distance_km) : [],
+    instructions: line ? annotateSteps(prepareInstructions(line, result.instructions, result.distance_km)) : [],
   };
 }
 
@@ -107,12 +108,19 @@ export function markStage(done, key) {
   return done;
 }
 
-/** Text to speak for a stage. */
+/**
+ * Text to speak for a stage: the same short wording as the screen ("Còn 500 mét, quẹo phải vô
+ * kênh Tẻ."). Falls back to the router's first sentence when the structured fields are missing.
+ */
 export function announcementText(instr, stage, dist, units = "metric") {
-  const base = firstSentence(instr.text || "");
   if (instr.kind === "arrive") {
-    return stage === "now" ? "Đã đến điểm đích." : `Còn ${speakDistance(dist, units)} đến điểm đích.`;
+    return stage === "now" ? "Đã tới nơi." : `Còn ${speakDistance(dist, units)} là tới nơi.`;
   }
+  const structured = instr.kind === "maneuver" ? instr.waterway && instr.turn_deg != null
+    : instr.kind === "bridge" || instr.kind === "gate" ? (instr.title || instr.name) != null
+      : instr.kind === "wait" ? !!instr.wait_s : false;
+  if (structured) return voiceText(instr, stage, speakDistance(dist, units));
+  const base = firstSentence(instr.text || "");
   if (stage === "now") return base;
   return `Còn ${speakDistance(dist, units)}. ${base}`;
 }

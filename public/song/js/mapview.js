@@ -106,11 +106,15 @@ export async function initMap(container, { meta, styleUrl, downloaded, offline, 
   // OSM attribution always visible (compact: false).
   map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: OSM_ATTRIBUTION }), "bottom-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
-  map.addControl(new maplibregl.NavigationControl({ showZoom: !matchMedia("(pointer: coarse)").matches, visualizePitch: false }), "bottom-right");
+  // zoom buttons on desktop only; north / compass is the app's own floating button
+  if (!matchMedia("(pointer: coarse)").matches) {
+    map.addControl(new maplibregl.NavigationControl({ showZoom: true, showCompass: false }), "bottom-right");
+  }
 
   await new Promise((resolve) => map.once("load", resolve));
   addAppLayers();
   bindEvents();
+  loadNightPaint(styleUrl, style);
   window.camapMap = map; // debugging
   return map;
 }
@@ -263,8 +267,13 @@ export function updatePadding() {
     document.body.style.setProperty("--nav-bottom-h", Math.round(window.innerHeight - b.top) + "px");
   } else if (panel) {
     const r = panel.getBoundingClientRect();
-    if (window.matchMedia("(max-width: 759px)").matches) pad.bottom = Math.min(r.height, window.innerHeight * 0.6);
-    else pad.left = r.right;
+    if (window.matchMedia("(max-width: 759px)").matches) {
+      // the sheet may be animating: use its target height
+      const target = parseFloat(panel.style.getPropertyValue("--sheet-h"));
+      pad.bottom = Math.min(Number.isFinite(target) ? target : r.height, window.innerHeight * 0.6);
+      const top = document.getElementById("topbar");
+      if (top) pad.top = Math.min(Math.round(top.getBoundingClientRect().bottom), window.innerHeight * 0.3);
+    } else pad.left = r.right;
   }
   map.setPadding(pad);
 }
@@ -289,8 +298,8 @@ export function setUserPosition(lonlat, heading) {
   if (!markers.me) {
     const el = document.createElement("div");
     el.className = "me";
-    el.innerHTML = `<svg class="arrow" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#1565c0" stroke="#fff" stroke-width="3"/>
-      <path d="M17 6 24 24 17 20 10 24Z" fill="#fff"/></svg>`;
+    el.innerHTML = `<svg class="arrow" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#0a58ca" stroke="#fff" stroke-width="3.5"/>
+      <path d="M20 8.5 28 28 20 23.5 12 28Z" fill="#fff"/></svg>`;
     markers.me = new maplibregl.Marker({ element: el, rotationAlignment: "map" }).setLngLat(lonlat).addTo(map);
   }
   markers.me.setLngLat(lonlat);
@@ -351,26 +360,62 @@ export function setGroupVisible(group, on) {
 // ------------------------------------------------------------------------------------------
 // night mode: runtime paint overrides, restored when switched off
 
+// Fallback when tiles/style-night.json is not served: the main basemap layers (ids from
+// pipeline/tiles_app) in the night palette. App layers have their own night colours.
 const NIGHT = {
-  background: { "background-color": "#0e1419" },
-  "ov-water": { "fill-color": "#16324a" },
-  water: { "fill-color": "#16324a" },
+  background: { "background-color": "#14181c" },
+  land: { "fill-color": ["match", ["get", "class"], "vietnam", "#20262c", "#14181c"] },
+  "ov-land": { "fill-color": ["match", ["get", "class"], "vietnam", "#20262c", "#14181c"] },
+  ocean: { "fill-color": "#0b1c2c" },
+  "ov-ocean": { "fill-color": "#0b1c2c" },
+  "ov-water": { "fill-color": "#0f2a40" },
+  water: { "fill-color": "#0f2a40" },
+  "water-pond": { "fill-color": "#132f45" },
   "ov-nodata": { "fill-color": "#141a20" },
-  road: { "line-color": "#4a4f57" },
-  "road-casing": { "line-color": "#1e2328" },
-  "ov-road": { "line-color": "#3a3f45" },
+  "road-minor": { "line-color": "#30363d" },
+  "road-major": { "line-color": "#3b424a" },
+  "ov-road": { "line-color": "#3b424a" },
+  "waterway-connector": { "line-color": "#2a6699" },
+  "waterway-canal": { "line-color": "#2f7fbf" },
+  "waterway-river": { "line-color": "#3b95d6" },
+  "waterway-national-casing": { "line-color": "#0b1c2c" },
+  "waterway-national": { "line-color": "#6cb8ff" },
+  "ov-waterway-national": { "line-color": "#6cb8ff" },
+};
+const APP_NIGHT = {
   "app-route-casing": { "line-color": "#0e1419" },
   "app-route-line": { "line-color": "#e46cff" },
   "app-route-turns": { "circle-color": "#0e1419", "circle-stroke-color": "#e46cff" },
 };
+let nightPaint = null; // paint differences day -> night from tiles/style-night.json, if served
+
+async function loadNightPaint(styleUrl, dayStyle) {
+  try {
+    const res = await fetch(new URL("style-night.json", new URL(styleUrl, location.href)).href);
+    if (!res.ok) return;
+    const night = await res.json();
+    const day = new Map((dayStyle.layers || []).map((l) => [l.id, l]));
+    const out = {};
+    for (const l of night.layers || []) {
+      const d = day.get(l.id);
+      if (!d || !l.paint) continue;
+      for (const [k, v] of Object.entries(l.paint)) {
+        if (JSON.stringify(v) !== JSON.stringify((d.paint || {})[k])) (out[l.id] ||= {})[k] = v;
+      }
+    }
+    nightPaint = out;
+    if (nightOriginals) { setNight(false); setNight(true); }
+  } catch { /* no night style: use the fallback table */ }
+}
 
 export function setNight(on) {
   if (!map) return;
   if (on && !nightOriginals) {
     nightOriginals = {};
+    const base = nightPaint || NIGHT;
     for (const layer of map.getStyle().layers) {
-      const over = { ...(NIGHT[layer.id] || {}) };
-      if (layer.type === "symbol") {
+      const over = { ...(base[layer.id] || {}), ...(APP_NIGHT[layer.id] || {}) };
+      if (layer.type === "symbol" && !(nightPaint && nightPaint[layer.id] && nightPaint[layer.id]["text-color"])) {
         over["text-color"] = layer.id.startsWith("app-") ? map.getPaintProperty(layer.id, "text-color") : "#e9edf1";
         over["text-halo-color"] = "#0e1419";
       }
@@ -431,6 +476,7 @@ function bindEvents() {
   }
   map.on("moveend", () => handlers.onMoveEnd && handlers.onMoveEnd());
   map.on("dragstart", () => handlers.onUserPan && handlers.onUserPan());
+  map.on("rotate", () => handlers.onRotate && handlers.onRotate(map.getBearing()));
 }
 
 let openPopup = null;
@@ -513,7 +559,7 @@ export function bridgeHtml(b) {
   const cls = headroomClass(b.headroom_m);
   const verdict = { ok: "Qua được", tight: "Sát – dưới 1 m dư", block: "Không qua được", unknown: "Chưa rõ" }[cls];
   return `<h4>${esc(b.title || b.name || "Cầu không tên")}</h4>
-    <div style="font-weight:800;color:${HEADROOM_COLORS[cls]}">${verdict}${b.headroom_m != null ? ` (dư ${numVi(b.headroom_m, 2)} m)` : ""}</div>
+    <span class="verdict" style="color:${HEADROOM_COLORS[cls]};background:${HEADROOM_COLORS[cls]}22">${verdict}${b.headroom_m != null ? ` · dư ${numVi(b.headroom_m, 1)} m` : ""}</span>
     <table class="kv">
       <tr><td>Tĩnh không ước tính lúc qua</td><td><b>${b.clearance_now_m != null ? numVi(b.clearance_now_m, 2) + " m" : "–"}</b></td></tr>
       <tr><td>Bạn cần (kể cả biên an toàn)</td><td>${b.required_m != null ? numVi(b.required_m, 2) + " m" : "–"}</td></tr>
@@ -531,7 +577,7 @@ export function gateHtml(g, live = false) {
   const src = g.source_url && /^https?:\/\//.test(g.source_url)
     ? `<a href="${esc(g.source_url)}" target="_blank" rel="noopener noreferrer">Nguồn thông tin</a>` : "";
   return `<h4>${esc(g.name || g.title || "Cống")}</h4>
-    <div style="font-weight:800;color:${st.color}">${esc(st.text)}</div>
+    <span class="verdict" style="color:${st.color};background:${st.color}22">${esc(st.text)}</span>
     <p>${esc(text)}</p>
     <table class="kv">
       ${g.reason ? `<tr><td>Lý do</td><td>${esc(g.reason)}</td></tr>` : ""}
