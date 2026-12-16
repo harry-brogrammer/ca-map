@@ -1,0 +1,16 @@
+{
+  "name": "caMap – Đường sông Miền Tây",
+  "short_name": "caMap",
+  "description": "Dẫn đường đường sông Miền Tây và TP.HCM: tĩnh không cầu, cống ngăn triều, bản đồ ngoại tuyến.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0b4fa3",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

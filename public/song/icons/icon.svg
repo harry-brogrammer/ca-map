@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>caMap</title>
+  <rect width="512" height="512" rx="112" fill="#0b4fa3"/>
+  <!-- river -->
+  <path d="M-10 330 C 90 280, 170 380, 270 330 S 440 270, 522 310 L 522 522 L -10 522 Z" fill="#2f8fe8"/>
+  <path d="M-10 400 C 100 360, 180 440, 290 400 S 450 350, 522 380" fill="none" stroke="#8cc8ff" stroke-width="14" stroke-linecap="round"/>
+  <!-- boat (ghe) with eye -->
+  <path d="M96 268 H416 L372 330 Q366 340 352 340 H160 Q146 340 140 330 Z" fill="#ffffff"/>
+  <path d="M96 268 L70 236 L130 268 Z" fill="#ffffff"/>
+  <path d="M416 268 L446 232 L384 268 Z" fill="#ffffff"/>
+  <path d="M150 268 Q150 196 256 188 Q362 196 362 268 Z" fill="#ffd54f"/>
+  <circle cx="132" cy="296" r="12" fill="#c62828"/>
+  <circle cx="132" cy="296" r="5" fill="#111"/>
+  <!-- map pin -->
+  <path d="M256 40 C 206 40 172 76 172 122 C 172 176 256 230 256 230 C 256 230 340 176 340 122 C 340 76 306 40 256 40 Z" fill="#c62828" stroke="#ffffff" stroke-width="10"/>
+  <circle cx="256" cy="122" r="28" fill="#ffffff"/>
+</svg>
