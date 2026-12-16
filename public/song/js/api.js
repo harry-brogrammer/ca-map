@@ -80,10 +80,45 @@ let mode = "server";
 export const apiMode = () => mode;
 export const isStatic = () => mode === "static";
 
+// Static build + remote caMap server (window.CAMAP_CONFIG.apiBase, e.g. https://api.taolaolab.com):
+// tide-aware routing, live gate states and fresh bulletins come from the server; search, reverse
+// geocoding, meta and tiles stay local (fast, offline). Any network failure falls back to the static
+// data for that call and for the rest of the session's next minutes.
+const REMOTE_KEYS = new Set(["route", "gates", "levels", "salinity"]);
+let apiBase = null;
+let remoteOk = false;
+let remoteRetryAt = 0;
+/** True when the remote caMap server answers (static build with apiBase). */
+export const isRemote = () => mode === "static" && remoteOk;
+const remoteFns = (base) => ({
+  route: (body, signal) => request(base + "/api/route", { method: "POST", body, signal, timeout: 60000 }),
+  gates: (at) => request(base + "/api/gates" + (at ? "?at=" + encodeURIComponent(at) : ""), { timeout: 15000 }),
+  levels: () => request(base + "/api/levels", { timeout: 15000 }),
+  salinity: () => request(base + "/api/salinity", { timeout: 15000 }),
+});
+async function probeRemote() {
+  if (!apiBase) return false;
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 4000);
+    const res = await fetch(apiBase + "/api/health", { signal: ctl.signal, cache: "no-store", mode: "cors" });
+    clearTimeout(t);
+    const j = await res.json().catch(() => null);
+    remoteOk = !!(res.ok && j && j.ok && !j.loading);
+  } catch { remoteOk = false; }
+  if (!remoteOk) remoteRetryAt = Date.now() + 120000;
+  return remoteOk;
+}
+
 /** Decide the mode once at start-up. */
 export async function initApi() {
   const cfg = (typeof window !== "undefined" && window.CAMAP_CONFIG) || {};
-  if (cfg.mode === "static") { mode = "static"; return mode; }
+  if (cfg.mode === "static") {
+    mode = "static";
+    apiBase = (cfg.apiBase || "").replace(/\/$/, "") || null;
+    await probeRemote();
+    return mode;
+  }
   if (cfg.mode === "server") return mode;
   // auto: a caMap server answers api/health with JSON (even 503 while loading)
   try {
@@ -119,7 +154,27 @@ function wrapStatic(fn) {
 }
 
 /** Same functions and response shapes in both modes. */
-export const api = Object.fromEntries(Object.keys(serverApi).map((k) => [k, (...args) =>
-  (mode === "static" ? wrapStatic(staticApi[k]) : serverApi[k])(...args)]));
+async function viaRemote(k, args) {
+  if (!remoteOk && apiBase && Date.now() > remoteRetryAt) await probeRemote();
+  if (remoteOk) {
+    try {
+      return await remoteFns(apiBase)[k](...args);
+    } catch (e) {
+      if (e && e.name === "AbortError") throw e;
+      // input errors (400) are real answers; anything else: use the in-browser data for now
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500) throw e;
+      remoteOk = false;
+      remoteRetryAt = Date.now() + 120000;
+      console.warn("caMap: remote server failed, using the static data", e);
+    }
+  }
+  return wrapStatic(staticApi[k])(...args);
+}
+
+export const api = Object.fromEntries(Object.keys(serverApi).map((k) => [k, (...args) => {
+  if (mode !== "static") return serverApi[k](...args);
+  if (apiBase && REMOTE_KEYS.has(k)) return viaRemote(k, args);
+  return wrapStatic(staticApi[k])(...args);
+}]));
 api.prefetch = () => { if (mode === "static") staticApi.prefetch(); };
 api.timelineInfo = () => (mode === "static" ? staticApi.timelineInfo() : Promise.resolve(null));

@@ -2,7 +2,7 @@
 // route view, navigation and the modal sheets.
 
 import { $, $$, toast, openSheet, closeSheet, initSheets, debounce, isMobile, fillIcons } from "./ui.js";
-import { api, ApiError, onServerStatus, NO_SERVER_MSG, initApi, isStatic } from "./api.js";
+import { api, ApiError, onServerStatus, NO_SERVER_MSG, initApi, isStatic, isRemote } from "./api.js";
 import {
   loadSettings, saveSettings, loadVessel, saveVessel, loadRaw, save, addRecent, searchRecents,
   saveLastRoute, loadLastRoute,
@@ -162,7 +162,7 @@ async function showStaticNotice() {
   const cfg = window.CAMAP_CONFIG || {};
   const st = (state.meta && state.meta.static) || {};
   const dataVersion = cfg.dataVersion || st.data_version || "";
-  const key = "staticNotice:" + dataVersion;
+  const key = "staticNotice:" + dataVersion + (isRemote() ? ":remote" : "");
   if (loadRaw(key, false)) return;
   let untilMs = Date.parse(st.gates_valid_until || "");
   try {
@@ -177,7 +177,9 @@ async function showStaticNotice() {
       : `lịch cống tính sẵn tới ${v.slice(11, 16)} ${vnDate(v).slice(0, 5)}`;
   }
   const el = $("#static-notice");
-  $("#static-notice-text").textContent = `Bản web, tìm đường ngay trên máy. Chưa tính con nước (giả định nước cao H5); ${gates}. Dữ liệu ngày ${vnDate(dataVersion) || dataVersion}.`;
+  $("#static-notice-text").textContent = isRemote()
+    ? "Đang tìm đường trên máy chủ caMap: có tính con nước, trạng thái cống và bản tin mới nhất. Mất mạng thì tự tìm đường ngay trên máy (không tính con nước)."
+    : `Bản web, tìm đường ngay trên máy. Chưa tính con nước (giả định nước cao H5); ${gates}. Dữ liệu ngày ${vnDate(dataVersion) || dataVersion}.`;
   el.hidden = false;
   $("#static-notice-close").onclick = () => { el.hidden = true; save(key, true); setPanel(state.sheet); };
   setPanel(state.sheet);
