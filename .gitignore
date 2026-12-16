@@ -16,3 +16,4 @@ DerivedData/
 .venv/
 song-refresh/work/
 *.pyc
+site/

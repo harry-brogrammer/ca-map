@@ -612,7 +612,7 @@ export function createHcmc3DTileManager(
 
         const isTier1 = availableSet.has(key);
         const fetchPromise = isTier1
-          ? fetch(`/tiles3d/${key}.json`).then((res) =>
+          ? fetch(`./tiles3d/${key}.json`).then((res) =>
               res.ok ? (res.json() as Promise<HcmcTilePayload>) : null,
             )
           : fetchLive3DTile(tx, ty, z);

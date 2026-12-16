@@ -123,7 +123,7 @@ export function MapCanvas() {
       }
     };
 
-    camap3D.initHcmc3DTiles('/tiles3d/manifest.json', () => {
+    camap3D.initHcmc3DTiles('./tiles3d/manifest.json', () => {
       syncHcmc3DViewport();
     });
 

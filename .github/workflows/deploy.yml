@@ -64,9 +64,11 @@ jobs:
           python3 song-refresh/run.py --site public/song --guard-only
 
       - run: npm run build
+      - name: Arrange site (caMap waterway app at the root, 3D app at /3d/, /song/ -> root)
+        run: bash scripts/arrange-site.sh
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./site
 
   deploy:
     environment:

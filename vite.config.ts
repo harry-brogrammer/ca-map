@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
 export default defineConfig({
+  // relative asset URLs: the 3D app is served from a sub-folder (/ca-map/3d/, see deploy.yml)
+  base: './',
   plugins: [react()],
   resolve: {
     alias: {
