@@ -1,0 +1,33 @@
+{
+ "station": "chau_doc",
+ "station_name": "Châu Đốc",
+ "model": "transfer_vt_seasonal",
+ "variant": "seasonal",
+ "lag_h": 0.3333333333333333,
+ "vt_mean_cm": 274.3363903253759,
+ "names": [
+  "a0",
+  "a1c",
+  "a1s",
+  "a2c",
+  "a2s",
+  "r0",
+  "r1c",
+  "r1s"
+ ],
+ "beta": [
+  144.28290005740806,
+  2.225555868714795,
+  -92.81998763297506,
+  -30.836461629069312,
+  5.16820424579889,
+  0.4407809275868632,
+  0.034026099716012295,
+  0.2176965816912753
+ ],
+ "quad": false,
+ "datum": "hon_dau",
+ "formula": "level = a(doy) + r(doy)*v + q*v^2, v = VT_pred(t - lag_h) - vt_mean_cm",
+ "legal_note": "INTERNAL model output (report v2 'mode C'). Not an official forecast. Must not be shown to users as a forecast without a licensed partner or legal opinion (Luật KTTV 90/2015 Điều 8(7), 25; NĐ 219/2026).",
+ "usable": false
+}

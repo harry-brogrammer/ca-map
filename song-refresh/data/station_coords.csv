@@ -1,0 +1,55 @@
+name,lon,lat,coord_source
+vung tau,107.071,10.3395,osm_station
+can tho,105.7873,10.0528,osm_station
+ben luc,106.4848,10.6416,osm_place
+bien hoa,106.8047,10.9364,osm_place
+chau doc,105.1335,10.7052,osm_station
+cho moi,105.3995,10.5501,osm_place
+co to an giang,105.016,10.3639,osm_place
+dau tieng,106.3634,11.2801,osm_place
+go dau ha,106.256,11.08,approx
+khanh an,105.1013,10.9227,approx
+lo gach,104.9105,10.4146,osm_place
+long xuyen,105.4344,10.3904,osm_place
+my thuan,105.9264,10.2752,osm_station
+nam thai son,105.0037,10.2971,approx
+nha be,106.7396,10.6957,osm_place
+nong truong,104.8004,10.3928,approx
+nui sap,105.2668,10.2644,osm_place
+phu an,106.7071,10.776,osm_station
+rach gia,105.0833,10.0107,osm_place
+tan an,106.4086,10.5373,osm_place
+tan chau,105.2401,10.7998,osm_place
+tan hiep,105.285,10.1155,osm_place
+tan thanh,105.214,10.1941,osm_place
+thu dau mot,106.6537,10.9809,osm_place
+tri ton,105.001,10.4205,osm_place
+vam nao,105.355,10.575,approx
+vinh dieu,104.7559,10.5053,approx
+vinh gia,104.7998,10.5069,osm_place
+vinh hanh,105.2284,10.4312,osm_place
+vinh phu,104.72,10.44,approx
+vong the,105.124,10.2762,osm_place
+xeo ro,105.1084,9.8393,osm_place
+xuan to,104.9477,10.6119,osm_place
+dai ngai,106.0739,9.7345,osm_station
+vam kenh,106.7375,10.2749,osm_station
+ganh hao,105.4196,9.0315,osm_station
+song doc,104.8331,9.0414,osm_station
+vi thanh,105.474,9.7901,osm_station
+tran de,106.1972,9.5227,osm_place
+con dao,106.607,8.683,approx
+phu quoc,103.967,10.217,approx
+tho chu,103.468,9.296,approx
+soc trang,105.973321,9.602672,osm_place_name
+binh dai,106.693611,10.186806,osm_place_name
+go quao,105.276639,9.728064,osm_place_name
+cau quan,106.120912,9.770666,osm_place_name
+tra vinh,106.341646,9.935704,osm_place_name
+phu quy,107.474778,10.673163,osm_place_name
+ly son,107.194301,10.642831,osm_place_name
+an ninh,105.132004,9.860845,osm_place_name
+an thuan,105.331163,9.767276,osm_place_name
+cat lai,106.774691,10.769879,osm_place_name
+huong my,106.399874,10.016329,osm_place_name
+loc thuan,106.58559,10.219656,osm_place_name

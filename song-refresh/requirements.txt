@@ -1,0 +1,21 @@
+# song-refresh runtime (Python 3.14). Pins = the source repo's p5_tide / p4_bulletins venvs.
+# p5 prediction (UTide reconstruct + transfer models)
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+utide==0.4.0
+python-dateutil==4.0.0
+tzdata==2026.6
+# p4 bulletins (fetch + parse); poppler's `pdftotext` is used when installed, pdfplumber otherwise
+requests==2.34.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+urllib3==2.8.1
+pdfplumber==0.11.11
+pdfminer.six==20260107
+pypdfium2==5.15.2
+pillow==13.0.0
+cryptography==51.0.1
+cffi==2.1.1
+pycparser==3.12

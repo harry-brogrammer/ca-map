@@ -1,3 +1,4 @@
+/// <reference types="vitest" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
@@ -8,6 +9,10 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, 'src'),
     },
+  },
+  // Vitest: only the app's own tests (never public/song/ or song-refresh/)
+  test: {
+    include: ['src/**/*.{test,spec}.?(c|m)[jt]s?(x)'],
   },
   build: {
     target: 'es2022',

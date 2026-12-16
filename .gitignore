@@ -11,3 +11,8 @@ dist/
 xcuserdata/
 DerivedData/
 *.xcuserstate
+
+# song-refresh (Python): local venvs and debug work dirs (--keep-work holds INTERNAL tide series)
+.venv/
+song-refresh/work/
+*.pyc

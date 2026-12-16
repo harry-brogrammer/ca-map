@@ -1,0 +1,65 @@
+{
+ "synced_at": "2026-12-16T09:44:01+07:00",
+ "source": {
+  "commit": "7506c47c2b3068f51a57f2e38925a93fb4ed445c",
+  "branch": "feature/waterway-pipeline-phase0",
+  "dirty": false
+ },
+ "observations_cutoff": "2026-11-01",
+ "observations_rows": {
+  "source": 356298,
+  "kept": 9827
+ },
+ "salinity_forecast_rows": {
+  "source": 625,
+  "kept": 27
+ },
+ "tide_stations": [
+  "phu_an",
+  "xeo_ro",
+  "chau_doc",
+  "rach_gia"
+ ],
+ "files": {
+  "gates.csv": {
+   "bytes": 39278,
+   "sha256": "99fcc1026c02d859"
+  },
+  "notices.jsonl": {
+   "bytes": 28437,
+   "sha256": "dfc9c2c47b040dc7"
+  },
+  "observations.csv": {
+   "bytes": 1581830,
+   "sha256": "1729720e27595b02"
+  },
+  "salinity_forecast.csv": {
+   "bytes": 4095,
+   "sha256": "d9818b8b37be58e6"
+  },
+  "station_coords.csv": {
+   "bytes": 2085,
+   "sha256": "3aa1a1d97840a405"
+  },
+  "tide/constants_vung_tau.json": {
+   "bytes": 18207,
+   "sha256": "85a70512f8fb3688"
+  },
+  "tide/transfer_chau_doc.json": {
+   "bytes": 824,
+   "sha256": "84bc8c321c9efb53"
+  },
+  "tide/transfer_phu_an.json": {
+   "bytes": 656,
+   "sha256": "1f12d8cdff024c0b"
+  },
+  "tide/transfer_rach_gia.json": {
+   "bytes": 811,
+   "sha256": "9e4d24e090385175"
+  },
+  "tide/transfer_xeo_ro.json": {
+   "bytes": 819,
+   "sha256": "e5a1efe37aaa4344"
+  }
+ }
+}

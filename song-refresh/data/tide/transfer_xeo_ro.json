@@ -1,0 +1,33 @@
+{
+ "station": "xeo_ro",
+ "station_name": "Xẻo Rô",
+ "model": "transfer_vt_seasonal",
+ "variant": "seasonal",
+ "lag_h": 7.333333333333333,
+ "vt_mean_cm": 274.3363903253759,
+ "names": [
+  "a0",
+  "a1c",
+  "a1s",
+  "a2c",
+  "a2s",
+  "r0",
+  "r1c",
+  "r1s"
+ ],
+ "beta": [
+  27.99502958571309,
+  -1.486559369086306,
+  -7.39142865146266,
+  1.546431520772709,
+  1.7982992599398422,
+  0.2964147797558486,
+  0.006564187030216727,
+  0.0031467463045662435
+ ],
+ "quad": false,
+ "datum": "hon_dau",
+ "formula": "level = a(doy) + r(doy)*v + q*v^2, v = VT_pred(t - lag_h) - vt_mean_cm",
+ "legal_note": "INTERNAL model output (report v2 'mode C'). Not an official forecast. Must not be shown to users as a forecast without a licensed partner or legal opinion (Luật KTTV 90/2015 Điều 8(7), 25; NĐ 219/2026).",
+ "usable": true
+}

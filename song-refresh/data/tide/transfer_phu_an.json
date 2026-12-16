@@ -1,0 +1,23 @@
+{
+ "station": "phu_an",
+ "station_name": "Phú An",
+ "model": "transfer_vt_static",
+ "variant": "static",
+ "lag_h": 2.833333333333333,
+ "vt_mean_cm": 274.3363903253759,
+ "names": [
+  "a0",
+  "r0",
+  "q"
+ ],
+ "beta": [
+  1.3492860197070495,
+  1.1158839984579227,
+  0.0010452778736922586
+ ],
+ "quad": true,
+ "datum": "hon_dau",
+ "formula": "level = a(doy) + r(doy)*v + q*v^2, v = VT_pred(t - lag_h) - vt_mean_cm",
+ "legal_note": "INTERNAL model output (report v2 'mode C'). Not an official forecast. Must not be shown to users as a forecast without a licensed partner or legal opinion (Luật KTTV 90/2015 Điều 8(7), 25; NĐ 219/2026).",
+ "usable": true
+}

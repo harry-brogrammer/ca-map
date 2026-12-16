@@ -1,0 +1,33 @@
+{
+ "station": "rach_gia",
+ "station_name": "Rạch Giá",
+ "model": "transfer_vt_seasonal",
+ "variant": "seasonal",
+ "lag_h": 0.0,
+ "vt_mean_cm": 274.3363903253759,
+ "names": [
+  "a0",
+  "a1c",
+  "a1s",
+  "a2c",
+  "a2s",
+  "r0",
+  "r1c",
+  "r1s"
+ ],
+ "beta": [
+  23.190498957133343,
+  4.417774823033516,
+  -14.083483309312793,
+  -0.6507569042100921,
+  4.679891490773126,
+  0.14284648952768186,
+  0.05422968090932705,
+  -0.06816888860522674
+ ],
+ "quad": false,
+ "datum": "hon_dau",
+ "formula": "level = a(doy) + r(doy)*v + q*v^2, v = VT_pred(t - lag_h) - vt_mean_cm",
+ "legal_note": "INTERNAL model output (report v2 'mode C'). Not an official forecast. Must not be shown to users as a forecast without a licensed partner or legal opinion (Luật KTTV 90/2015 Điều 8(7), 25; NĐ 219/2026).",
+ "usable": true
+}
